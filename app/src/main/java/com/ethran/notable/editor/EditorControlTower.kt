@@ -74,9 +74,6 @@ class EditorControlTower(
     private val transforms = mutableMapOf<Int, PendingTransform>()
     private var lastTransformToken = 0
 
-    // How far down the fingers have dragged over an open page cut, in screen pixels.
-    private var pageCutDrag = 0f
-
     fun registerObservers() {
         startViewportWork()
         if (changePageObserverJob?.isActive == true) return
@@ -153,9 +150,6 @@ class EditorControlTower(
         addWork(settle)
     }
 
-    private fun isPageCutOpen(): Boolean =
-        viewModel.toolbarState.value.mode == Mode.Select && viewModel.selectionState.firstPageCut != null
-
     // An open page cut is moved by the fingers, not zoomed. A selection lies on its page and zooms with it.
     private fun isZoomAllowed(): Boolean = viewModel.selectionState.firstPageCut == null
 
@@ -215,14 +209,12 @@ class EditorControlTower(
                         samples += next.transform.let { if (isZoomAllowed()) it else it.copy(scaleFactor = 1f) }
                         i++
                     }
-                    // Over an open page cut the pans move the ink below it, not the view.
-                    if (draggedOpenPageCut(samples)) samples.clear()
                     val settle = commands.getOrNull(i) as? ViewportCommand.Settle
                     if (settle?.token == command.token) {
                         renderSettle(settle, samples)
                         settled += settle.token
                         i++
-                    } else if (samples.isNotEmpty()) {
+                    } else {
                         page.previewTransform(command.pageId, samples)
                     }
                 }
@@ -237,32 +229,9 @@ class EditorControlTower(
         return settled
     }
 
-    /**
-     * With a page cut open, adds [samples]' pans to its drag. They are then not the view's (zooming
-     * is not allowed over it). Returns whether a cut is open.
-     */
-    private fun draggedOpenPageCut(samples: List<ScreenTransform>): Boolean {
-        if (!isPageCutOpen()) return false
-        pageCutDrag += samples.fold(0f) { sum, sample -> sum + sample.pan.y }
-        return true
-    }
-
-    /**
-     * The fingers lifted: moves the ink below the open page cut by their whole drag, as one edit.
-     * Dropped if the drag was on a page left: the cut belongs to that page. A drag that didn't go
-     * down (a pinch, its zoom dropped) leaves the cut open.
-     */
-    private fun applyPageCutDrag(pageId: String) {
-        val space = pageCutDrag / page.zoom
-        pageCutDrag = 0f
-        if (space > 0f && isPageCutOpen() && pageId == page.currentPageId) onOpenPageCut(Offset(0f, space))
-    }
-
     // Snapped only if it zoomed, and only while zooming is allowed.
-    private suspend fun renderSettle(command: ViewportCommand.Settle, samples: List<ScreenTransform>) {
-        applyPageCutDrag(command.pageId)
+    private suspend fun renderSettle(command: ViewportCommand.Settle, samples: List<ScreenTransform>) =
         page.settleTransform(command.pageId, samples, command.snapPivotPx?.takeIf { isZoomAllowed() })
-    }
 
     /**
      * The transforms [tokens] have settled. Once none is left the page has settled: the controller
@@ -338,9 +307,14 @@ class EditorControlTower(
         }
     }
 
-    private fun onOpenPageCut(offset: Offset) {
+    override val isPageCutOpen: Boolean
+        get() = viewModel.toolbarState.value.mode == Mode.Select && viewModel.selectionState.firstPageCut != null
+
+    /** A drag up leaves the cut open. Turning the page closes it, so it is always the shown page's. */
+    override fun insertSpace(drag: Float) {
         val cutLine = viewModel.selectionState.firstPageCut ?: return
-        val result = page.applyPageCutOffset(cutLine, offset) ?: return
+        if (drag <= 0f) return
+        val result = page.applyPageCutOffset(cutLine, Offset(0f, drag / page.zoom)) ?: return
 
         // commit to history
         history.addOperationsToHistory(
@@ -352,6 +326,9 @@ class EditorControlTower(
         )
 
         viewModel.selectionState.reset()
+        scope.launch {
+            CanvasEventBus.refreshUi.emit(Unit)
+        }
     }
 
     override val isPageReady: Boolean
