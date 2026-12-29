@@ -18,6 +18,9 @@ enum class GestureMode(
     /** One finger dragging over an open page cut: the space is inserted when it lifts. */
     InsertSpace,
 
+    /** A finger was held on an ink block, and drags it. */
+    DragBlock,
+
     /** Two fingers panning and pinch-zooming together — one continuous transform. */
     Transform(movesPage = true),
     Normal,

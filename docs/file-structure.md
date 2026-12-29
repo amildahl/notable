@@ -25,6 +25,7 @@ com.ethran.notable/
     - dbUtils.kt — The database directory, and copying images and backgrounds into it.
 
 - editor/ — The core note-taking engine
+    - blocks/ — Ink blocks: strokes selected and moved as one (InkBlocks.kt), kept in the personal database (InkBlockStore.kt), and found under a finger (BlockHold.kt).
     - canvas/ — The drawing surface and its hardware-specific logic (see `docs/raw-drawing.md`):
         - DrawCanvas.kt — The `SurfaceView` the editor draws on.
         - OnyxInputHandler.kt — Onyx raw drawing (pen input → strokes, erasing, lasso).

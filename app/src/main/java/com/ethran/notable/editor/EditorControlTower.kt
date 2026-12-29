@@ -3,6 +3,7 @@ package com.ethran.notable.editor
 import android.graphics.Rect
 import androidx.compose.ui.geometry.Offset
 import com.ethran.notable.data.model.FitMode
+import com.ethran.notable.editor.blocks.blockAt
 import com.ethran.notable.editor.canvas.CanvasEventBus
 import com.ethran.notable.editor.state.ClipboardStore
 import com.ethran.notable.editor.state.History
@@ -343,6 +344,19 @@ class EditorControlTower(
         dropSelection()
         selectContentInRectangle(page, selection, viewModel, rect)
     }
+
+    override fun startBlockDrag(position: Offset): Boolean {
+        val block = blockAt(page, position).ifEmpty { return false }
+        selection.select(emptyList(), block)
+        if (viewModel.selectionState.selection == null) return false
+        selection.onAction(SelectionAction.StartDrag)
+        return true
+    }
+
+    override fun dragBlock(delta: Offset, position: Offset) = selection.onAction(SelectionAction.Drag(delta))
+
+    // The block stays selected where it is, as after any drag.
+    override fun endBlockDrag() = Unit
 
     @IgnorableReturnValue
     override fun dropSelection(): Boolean {

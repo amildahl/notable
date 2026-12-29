@@ -119,6 +119,8 @@ Default gestures in the editor. Most can be changed in **Settings → Gestures**
 * **Drag:** move the selection. Near the top or bottom edge of the screen the page scrolls along.
 * **Double tap:** copy the selected writing.
 * **Rotate and flip:** with the buttons above the selection, when it holds handwriting only.
+* **Group:** the chain button makes the selected writing a block. From then on, hold a finger on any of it to select it
+  all, and drag it at once. The same button ungroups it.
 
 #### ↕️ Insert or close up space
 1. With the select tool, draw a line across the page with the pen, from one edge of the screen to the other.

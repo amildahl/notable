@@ -229,6 +229,10 @@ private fun applyModeTransitions(recognizer: Recognizer, ctx: GestureContext) {
         return
     }
     if (ctx.actions.isPageReady && isHoldingOneFinger(tracker, recognizer.mode, ctx.thresholds)) {
+        if (tracker.lastPosition()?.let { ctx.actions.startBlockDrag(it) } == true) {
+            applyGestureMode(recognizer, GestureMode.DragBlock, ctx)
+            return
+        }
         applyGestureMode(recognizer, GestureMode.Selection, ctx)
         ctx.updateSelectionCues(
             tracker.lastPosition()?.toIntOffset(),
@@ -280,6 +284,12 @@ private fun streamActiveMode(recognizer: Recognizer, ctx: GestureContext) {
             ctx.actions.requestTransform(recognizer.transformToken, pan, factor, pivot ?: Offset.Zero)
         }
 
+        GestureMode.DragBlock -> {
+            val delta = recognizer.tracker.consumeDragDelta()
+            val position = recognizer.tracker.lastPosition()
+            if (delta != Offset.Zero && position != null) ctx.actions.dragBlock(delta, position)
+        }
+
         GestureMode.Selection, GestureMode.InsertSpace, GestureMode.Normal -> {}
     }
 }
@@ -308,7 +318,7 @@ private fun finishModalGesture(recognizer: Recognizer, ctx: GestureContext): Boo
         }
 
         // Settles the page: a zoom's preview is a rescaled screen, the page is drawn afresh.
-        GestureMode.Scroll, GestureMode.Transform ->
+        GestureMode.Scroll, GestureMode.Transform, GestureMode.DragBlock ->
             applyGestureMode(recognizer, GestureMode.Normal, ctx)
 
         GestureMode.Normal -> return false
@@ -419,7 +429,7 @@ private fun cleanupGesture(recognizer: Recognizer, ctx: GestureContext) {
 
         GestureMode.Transform -> log.d("Transform (pan/zoom) abandoned -- settling")
 
-        GestureMode.Scroll, GestureMode.InsertSpace, GestureMode.Normal -> {}
+        GestureMode.Scroll, GestureMode.InsertSpace, GestureMode.DragBlock, GestureMode.Normal -> {}
     }
     // Settles a scroll or a transform.
     applyGestureMode(recognizer, GestureMode.Normal, ctx)
@@ -444,9 +454,10 @@ private fun applyGestureMode(
     if (previous.movesPage) ctx.actions.settleTransform(recognizer.transformToken)
     if (previous == GestureMode.Selection) ctx.actions.setSelectionGestureActive(false)
     if (new == GestureMode.Selection) ctx.actions.setSelectionGestureActive(true)
+    if (previous == GestureMode.DragBlock) ctx.actions.endBlockDrag()
     if (new.movesPage) recognizer.transformToken = ctx.actions.beginTransform()
     when (new) {
-        GestureMode.Transform, GestureMode.Scroll, GestureMode.Selection -> {
+        GestureMode.Transform, GestureMode.Scroll, GestureMode.Selection, GestureMode.DragBlock -> {
             if (ctx.refreshHandle == null)
                 ctx.refreshHandle = EpdRefreshArbiter.acquire("gesture")
             // Here, so a transform's start is tied to entering the mode: its deltas measured

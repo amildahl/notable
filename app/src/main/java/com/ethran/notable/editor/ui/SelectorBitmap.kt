@@ -43,12 +43,14 @@ import com.ethran.notable.R
 import com.ethran.notable.data.datastore.BUTTON_SIZE
 import com.ethran.notable.editor.SelectionAction
 import com.ethran.notable.editor.SelectionController
+import com.ethran.notable.editor.blocks.InkBlocks
 import com.ethran.notable.editor.ui.toolbar.ToolbarButton
 import com.ethran.notable.editor.utils.StrokeTurn
 import com.ethran.notable.editor.utils.sizeAt
 import compose.icons.FeatherIcons
 import compose.icons.feathericons.Clipboard
 import compose.icons.feathericons.Copy
+import compose.icons.feathericons.Link2
 import compose.icons.feathericons.Scissors
 import compose.icons.feathericons.Share2
 
@@ -83,10 +85,14 @@ fun SelectedBitmap(controller: SelectionController) {
             picture = selection.picture.asImageBitmap(),
             onAction = controller::onAction,
         )
+        val blocksVersion = InkBlocks.version
+        val isBlock = remember(selection.strokes, blocksVersion) { InkBlocks.commonBlock(selection.strokes) != null }
         SelectionButtons(
             box = box,
             isResizable = selection.isResizable,
             isTurnable = selection.isTurnable,
+            canGroup = selection.images.isEmpty(),
+            isBlock = isBlock,
             onAction = controller::onAction,
         )
     }
@@ -155,6 +161,8 @@ private fun SelectionButtons(
     box: IntRect,
     isResizable: Boolean,
     isTurnable: Boolean,
+    canGroup: Boolean,
+    isBlock: Boolean,
     onAction: (SelectionAction) -> Unit,
 ) {
     val toolbarPadding = 4
@@ -225,6 +233,13 @@ private fun SelectionButtons(
             isSelected = false,
             onSelect = { onAction(SelectionAction.Duplicate) },
             modifier = size
+        )
+        if (canGroup) ToolbarButton(
+            vectorIcon = FeatherIcons.Link2,
+            isSelected = isBlock,
+            onSelect = { onAction(SelectionAction.ToggleBlock) },
+            modifier = size,
+            contentDescription = if (isBlock) "Ungroup" else "Group",
         )
     }
 }
