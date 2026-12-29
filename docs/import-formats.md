@@ -8,7 +8,8 @@ Overview
 - Entrypoint: `ImportEngine.import(uri, options)` — a suspend `@WorkerThread` function returning
   `AppResult<List<String>, DomainError>` (the ids of the imported pages, or the error).
 - Callers: the library's import buttons (`LibraryViewModel.onXoppFile` / `onPdfFile`) and
-  `notable://` PDF links (`DeepLinkResolver.import`, which always links the file). The PDF receiver
+  `notable://` PDF links (`DeepLinkResolver.import`, which always links the file), and what another
+  app shares (`SharedImporter`, which always copies: access to it can't be kept). The PDF receiver
   imports the first push of a file name through the same `DeepLinkResolver.import`
   (`PdfReceiver.findOrImport`).
 - Options (ImportOptions):

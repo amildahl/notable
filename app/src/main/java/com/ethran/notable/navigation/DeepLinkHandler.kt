@@ -80,6 +80,11 @@ fun DeepLinkHandler(
             } else when (request) {
                 is NavRequests.Request.Open -> go(resolver.resolve(request.link))
                 is NavRequests.Request.Show -> go(request.target)
+                // Not waited for: it can take a while, and links go on working.
+                is NavRequests.Request.Import -> scope.launch {
+                    snack(request.message)
+                    go(request.run())
+                }
                 NavRequests.Request.ReopenLastPage -> resolver.lastOpenedPage()?.let(::go)
             }
         }

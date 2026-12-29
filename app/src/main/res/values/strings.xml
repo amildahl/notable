@@ -91,6 +91,8 @@
     <string name="copy_link">Copy link</string>
     <string name="link_format">Copied link format</string>
     <string name="add_page">Add Page</string>
+    <string name="shared_import_label">New notebook in Notable</string>
+    <string name="shared_importing">Importing what was shared…</string>
     <string name="receive_pdfs">Receive PDFs from a computer</string>
     <string name="receive_pdfs_how">Connect the tablet over USB and run this on the computer (needs adb):</string>
     <string name="receive_pdfs_after">A new file name becomes a notebook that follows the file. Sending it again updates it and keeps your notes. Add &amp;page=3 to the address to open page 3.</string>
