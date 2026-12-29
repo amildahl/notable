@@ -24,6 +24,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.PopupProperties
 import com.ethran.notable.R
 import com.ethran.notable.data.datastore.BUTTON_SIZE
+import com.ethran.notable.data.model.BackgroundType
 import com.ethran.notable.editor.ToolbarAction
 import com.ethran.notable.editor.ToolbarUiState
 import com.ethran.notable.editor.state.Mode
@@ -111,6 +112,12 @@ private fun ToolbarMenuContent(
             MenuItem(stringResource(R.string.export_book_to, "PDF")) {
                 onAction(ToolbarAction.ExportBook(ExportFormat.PDF))
                 onAction(ToolbarAction.ToggleMenu)
+            }
+            if (BackgroundType.fromKey(uiState.backgroundType).let { it is BackgroundType.Pdf || it == BackgroundType.AutoPdf }) {
+                MenuItem(stringResource(R.string.save_ink_into_pdf)) {
+                    onAction(ToolbarAction.ExportBook(ExportFormat.INKED_PDF))
+                    onAction(ToolbarAction.ToggleMenu)
+                }
             }
             MenuItem(stringResource(R.string.export_book_to, "PNG")) {
                 onAction(ToolbarAction.ExportBook(ExportFormat.PNG))

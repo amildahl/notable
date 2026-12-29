@@ -8,8 +8,8 @@ Overview
 - Entrypoint: ExportEngine.export(target, format, options) — returns a message for the snackbar.
   It first flushes pending editor edits to the database (`PageSaver.saveAll()`), since exporters
   read pages from the DB; if that fails the export is cancelled.
-- Callers: the editor menu (page: PDF/PNG/JPEG/XOPP; book: PDF/PNG/XOPP) and the notebook dialog
-  (book: PDF/XOPP).
+- Callers: the editor menu (page: PDF/PNG/JPEG/XOPP; book: PDF/PNG/XOPP, and
+  ink into its PDF for a notebook made from one) and the notebook dialog (book: PDF/XOPP).
 - Linked export: a notebook with `linkedExternalUri` set (notebook dialog) is written as XOPP to that
   location every time the editor closes (`exportToLinkedFileAsync`, overwrite on).
 - Targets:
@@ -46,6 +46,12 @@ Core (Maintainer: @Ethran)
     - Page: single PNG, the page's export size
 - JPEG
     - Same as PNG
+- Ink into a copy of the notebook's PDF (`INKED_PDF`, PdfInkExporter.kt)
+    - Book only, and only one with pages that show a PDF. The copy is a new file, `<title> with ink.pdf`; the
+      PDF itself is only read. Its content is kept as it is, so its text can still be selected and searched
+    - Each stroke is an ink annotation. It has one width: the average for a pen that follows the pressure
+    - Left out: images, and the ink of pages that don't show that PDF (the message says how many). Ink beside
+      the sheet is in the file, but lies outside the PDF page
 - XOPP (Xournal++)
     - Book/Page: gzipped XML via XoppFile.writeToXoppStream
     - Includes tools, colors, pressure-derived widths; images embedded as base64

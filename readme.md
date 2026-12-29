@@ -132,7 +132,7 @@ Storage access is required to manage notes, assets, and to observe PDF backgroun
 
 The app supports the following formats:
 
-- **PDF** — export and import supported. A computer can also push a PDF to the tablet, and the notebook shows each new version (see [Receiving PDFs from a computer](#receiving-pdfs-from-a-computer)).
+- **PDF** — export and import supported. A notebook made from a PDF can also save its ink into a copy of that PDF, as annotations other readers show. A computer can also push a PDF to the tablet, and the notebook shows each new version (see [Receiving PDFs from a computer](#receiving-pdfs-from-a-computer)).
 - **PNG** — export supported for handwriting selections, individual pages, and entire books.  
 - **JPEG** — export supported for individual pages.  
 - **XOPP** — export and import partially supported. Only stroke and image data are preserved; tool information for strokes may be lost when files are opened and saved with [Xournal++](https://xournalpp.github.io/). Backgrounds are not exported.  
@@ -152,7 +152,6 @@ This is a rough, unordered list of ideas and in-progress work, not a committed s
   - Auto‑scroll when dragging a selection near screen edges
   - Easier selection movement, including dragging while scrolling
 - PDF improvements:
-  - Allow saving annotations back to the original PDF
   - Improved rendering and stability across devices
 - PDF annotation enhancements:
   - Display annotations from other programs
