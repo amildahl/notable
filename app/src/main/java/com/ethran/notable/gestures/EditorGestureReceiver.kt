@@ -236,10 +236,11 @@ private fun applyModeTransitions(recognizer: Recognizer, ctx: GestureContext) {
         )
         ctx.actions.showHint("Selection mode!")
     }
-    if (shouldEnterScroll(tracker, recognizer.mode, ctx.thresholds)) {
-        val mode = if (ctx.actions.isPageCutOpen) GestureMode.InsertSpace else GestureMode.Scroll
-        applyGestureMode(recognizer, mode, ctx)
-    }
+    if (ctx.actions.isPageCutOpen) {
+        if (shouldEnterInsertSpace(tracker, recognizer.mode, ctx.thresholds))
+            applyGestureMode(recognizer, GestureMode.InsertSpace, ctx)
+    } else if (shouldEnterScroll(tracker, recognizer.mode, ctx.thresholds))
+        applyGestureMode(recognizer, GestureMode.Scroll, ctx)
     if (shouldEnterTransform(
             tracker,
             recognizer.mode,
@@ -300,8 +301,9 @@ private fun finishModalGesture(recognizer: Recognizer, ctx: GestureContext): Boo
         }
 
         GestureMode.InsertSpace -> {
-            // The whole drag, also what the finger moved before it was recognized.
-            ctx.actions.insertSpace(recognizer.tracker.singleFingerDrag().y)
+            // The whole drag, also what the finger moved before it was recognized. A second finger calls it off.
+            val tracker = recognizer.tracker
+            if (tracker.maxConcurrentPressed == 1) ctx.actions.insertSpace(tracker.singleFingerDrag())
             applyGestureMode(recognizer, GestureMode.Normal, ctx)
         }
 

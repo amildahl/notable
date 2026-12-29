@@ -6,6 +6,7 @@ import android.view.MotionEvent
 import android.view.View
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.ui.geometry.Offset
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.ethran.notable.testing.waitForCondition
@@ -24,7 +25,7 @@ class InsertSpaceGestureTest {
 
     @Test(timeout = 60_000)
     fun drag_insertsItsWholeLength_onceTheFingerLifts() {
-        val inserted = mutableListOf<Float>()
+        val inserted = mutableListOf<Offset>()
         val actions = mockk<GestureActions>(relaxed = true) {
             every { isPageCutOpen } returns true
             every { insertSpace(capture(inserted)) } just runs
@@ -40,7 +41,6 @@ class InsertSpaceGestureTest {
             assertTrue("on screen", waitForCondition(10_000) { screen.hasWindowFocus() && screen.isLaidOut })
 
             scenario.onActivity {
-                // The drag is recognized with the second step, after 100 dp.
                 val step = 60 * screen.resources.displayMetrics.density
                 fun drag() {
                     screen.touch(MotionEvent.ACTION_DOWN, 100f)
@@ -49,9 +49,9 @@ class InsertSpaceGestureTest {
                 drag()
                 screen.touch(MotionEvent.ACTION_CANCEL, 100f + 3 * step)
                 drag()
-                assertEquals("cancelled, or not finished", emptyList<Float>(), inserted)
+                assertEquals("cancelled, or not finished", emptyList<Offset>(), inserted)
                 screen.touch(MotionEvent.ACTION_UP, 100f + 3 * step)
-                assertEquals(3 * step, inserted.single(), 0.5f)
+                assertEquals(3 * step, inserted.single().y, 0.5f)
             }
         }
     }

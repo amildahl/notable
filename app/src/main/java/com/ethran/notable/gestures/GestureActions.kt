@@ -16,8 +16,8 @@ interface GestureActions {
     /** A page cut is open: a one-finger drag inserts space there ([insertSpace]) and doesn't scroll. */
     val isPageCutOpen: Boolean
 
-    /** Moves the ink below the open page cut down by [drag] screen pixels, as one edit. */
-    fun insertSpace(drag: Float)
+    /** Moves what is below the open page cut by [drag] screen pixels, as one edit: down, up or sideways. */
+    fun insertSpace(drag: Offset)
 
     /**
      * Moves the content by [delta] screen pixels at once, as a finger dragging it (a tap on a
@@ -53,7 +53,7 @@ interface GestureActions {
     /** Select the page content inside [rect] (screen coordinates). */
     fun selectRectangle(rect: Rect)
 
-    /** Puts the open selection down where it is. Returns whether there was one. */
+    /** Puts the open selection down where it is, and closes a page cut. Returns whether there was one. */
     @IgnorableReturnValue
     fun dropSelection(): Boolean
 

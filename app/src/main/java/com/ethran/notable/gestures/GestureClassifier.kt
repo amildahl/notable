@@ -127,6 +127,11 @@ fun shouldEnterTransform(
     return panning || pinching
 }
 
+/** Over an open page cut a drag either way moves what is below it, and a short one does too. */
+fun shouldEnterInsertSpace(tracker: PointerTracker, mode: GestureMode, thresholds: GestureThresholds): Boolean =
+    mode == GestureMode.Normal && tracker.maxConcurrentPressed == 1 &&
+            tracker.singleFingerDrag().getDistance() > thresholds.tapMovementTolerancePx
+
 fun shouldEnterScroll(
     tracker: PointerTracker,
     mode: GestureMode,

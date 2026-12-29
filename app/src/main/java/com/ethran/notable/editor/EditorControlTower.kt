@@ -7,7 +7,7 @@ import com.ethran.notable.editor.canvas.CanvasEventBus
 import com.ethran.notable.editor.state.ClipboardStore
 import com.ethran.notable.editor.state.History
 import com.ethran.notable.editor.state.Mode
-import com.ethran.notable.editor.state.Operation
+import com.ethran.notable.editor.utils.moveBelowPageCut
 import com.ethran.notable.editor.utils.refreshScreen
 import com.ethran.notable.editor.utils.selectContentInRectangle
 import com.ethran.notable.gestures.GestureActions
@@ -310,25 +310,11 @@ class EditorControlTower(
     override val isPageCutOpen: Boolean
         get() = viewModel.toolbarState.value.mode == Mode.Select && viewModel.selectionState.firstPageCut != null
 
-    /** A drag up leaves the cut open. Turning the page closes it, so it is always the shown page's. */
-    override fun insertSpace(drag: Float) {
-        val cutLine = viewModel.selectionState.firstPageCut ?: return
-        if (drag <= 0f) return
-        val result = page.applyPageCutOffset(cutLine, Offset(0f, drag / page.zoom)) ?: return
-
-        // commit to history
-        history.addOperationsToHistory(
-            page.currentPageId,
-            listOf(
-                Operation.DeleteStroke(result.movedStrokes.map { it.id }),
-                Operation.AddStroke(result.previousStrokes)
-            )
-        )
-
-        viewModel.selectionState.reset()
-        scope.launch {
-            CanvasEventBus.refreshUi.emit(Unit)
-        }
+    /** The cut stays open for the next drag. Turning the page closes it, so it is always the shown page's. */
+    override fun insertSpace(drag: Offset) {
+        val undo = moveBelowPageCut(page, viewModel.selectionState, drag / page.zoom) ?: return
+        history.addOperationsToHistory(page.currentPageId, undo)
+        scope.launch { CanvasEventBus.refreshUi.emit(Unit) }
     }
 
     override val isPageReady: Boolean
@@ -347,6 +333,10 @@ class EditorControlTower(
     }
 
     @IgnorableReturnValue
-    override fun dropSelection(): Boolean = selection.drop()
+    override fun dropSelection(): Boolean {
+        val closedCut = viewModel.selectionState.closePageCuts()
+        if (closedCut) scope.launch { CanvasEventBus.refreshUi.emit(Unit) } // the line goes from the screen
+        return selection.drop() || closedCut
+    }
 
 }

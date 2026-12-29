@@ -113,41 +113,6 @@ fun pathToRegion(path: Path): Region {
     return region
 }
 
-fun divideStrokesFromCut(
-    strokes: List<Stroke>,
-    cutLine: List<SimplePointF>
-): Pair<List<Stroke>, List<Stroke>> {
-    val maxY = cutLine.maxOfOrNull { it.y }
-    val cutArea = listOf(SimplePointF(0f, maxY!!)) + cutLine + listOf(
-        SimplePointF(
-            cutLine.last().x,
-            maxY
-        )
-    )
-    val cutPath = pointsToPath(cutArea)
-    cutPath.close()
-
-    val bounds = RectF().apply {
-        cutPath.computeBounds(this, true)
-    }
-    val cutRegion = pathToRegion(cutPath)
-
-    val strokesOver: MutableList<Stroke> = mutableListOf()
-    val strokesUnder: MutableList<Stroke> = mutableListOf()
-
-    strokes.forEach { stroke ->
-        if (stroke.top > bounds.bottom) strokesUnder.add(stroke)
-        else if (stroke.bottom < bounds.top) strokesOver.add(stroke)
-        else {
-            val isUnder = stroke.points.anyCoordinateMatches { x, y -> cutRegion.contains(x.toInt(), y.toInt()) }
-            if (isUnder) strokesUnder.add(stroke)
-            else strokesOver.add(stroke)
-        }
-    }
-
-    return strokesOver to strokesUnder
-}
-
 fun offsetStroke(stroke: Stroke, offset: Offset): Stroke {
     return stroke.copy(
         points = stroke.points.movedBy(offset.x, offset.y),
