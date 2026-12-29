@@ -47,6 +47,18 @@ interface GestureActions {
     /** Select the page content inside [rect] (screen coordinates). */
     fun selectRectangle(rect: Rect)
 
+    /**
+     * Selects the ink block at [position] on the screen, ready to be dragged by the finger there. Returns whether there
+     * is one; if so, [dragBlock] moves it until [endBlockDrag].
+     */
+    fun startBlockDrag(position: Offset): Boolean
+
+    /** Moves the block selected by [startBlockDrag] by [delta] screen pixels; the finger is now at [position]. */
+    fun dragBlock(delta: Offset, position: Offset)
+
+    /** The finger dragging a block has lifted. The block stays selected. */
+    fun endBlockDrag()
+
     /** Puts the open selection down where it is. Returns whether there was one. */
     @IgnorableReturnValue
     fun dropSelection(): Boolean

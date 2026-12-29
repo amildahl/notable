@@ -9,6 +9,7 @@ import androidx.compose.ui.unit.toOffset
 import com.ethran.notable.data.db.Image
 import com.ethran.notable.data.db.Stroke
 import com.ethran.notable.data.personal.ContentCopies
+import com.ethran.notable.editor.blocks.InkBlocks
 import com.ethran.notable.editor.canvas.CanvasEventBus
 import com.ethran.notable.editor.state.ClipboardContent
 import com.ethran.notable.editor.state.ClipboardStore
@@ -51,6 +52,9 @@ sealed interface SelectionAction {
     data object Cut : SelectionAction
     data object Copy : SelectionAction
     data object Duplicate : SelectionAction
+
+    /** Makes the strokes an ink block, or, if they are one, separate strokes again. */
+    data object ToggleBlock : SelectionAction
 }
 
 /**
@@ -92,6 +96,7 @@ class SelectionController(
 
             SelectionAction.Copy -> copyToClipboard()
             SelectionAction.Duplicate -> duplicate()
+            SelectionAction.ToggleBlock -> toggleBlock()
         }
     }
 
@@ -206,6 +211,15 @@ class SelectionController(
             )
         )
         refreshPage()
+    }
+
+    private fun toggleBlock() {
+        val strokes = state.selection?.strokes?.takeIf { it.isNotEmpty() } ?: return
+        val ids = strokes.map { it.id }
+        val isBlock = InkBlocks.commonBlock(strokes) != null
+        val undo = if (isBlock) InkBlocks.ungroup(page.currentPageId, ids) else InkBlocks.group(page.currentPageId, ids)
+        history.addOperationsToHistory(page.currentPageId, listOf(undo))
+        viewModel.showHint(if (isBlock) "Ungrouped" else "Grouped: hold a finger on it to select it all")
     }
 
     private fun copyToClipboard() {

@@ -15,6 +15,9 @@ enum class GestureMode(
     Selection,
     Scroll(movesPage = true),
 
+    /** A finger was held on an ink block, and drags it. */
+    DragBlock,
+
     /** Two fingers panning and pinch-zooming together — one continuous transform. */
     Transform(movesPage = true),
     Normal,

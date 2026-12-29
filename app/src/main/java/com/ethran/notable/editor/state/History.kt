@@ -35,6 +35,9 @@ sealed class Operation {
     // id (which raced to a UNIQUE(Image.id) crash).
     data class UpdateStroke(val strokes: List<Stroke>) : Operation()
     data class UpdateImage(val images: List<Image>) : Operation()
+
+    /** A change beside the page's content: [undo] takes it back and returns what does it again. */
+    class Beside(val undo: () -> Operation) : Operation()
 }
 
 typealias OperationBlock = List<Operation>
@@ -111,6 +114,8 @@ class History @AssistedInject constructor(
                 pageModel.removeStrokes(operation.strokeIds)
                 return Operation.AddStroke(strokes = strokes) to inkBounds(strokes)
             }
+
+            is Operation.Beside -> return operation.undo() to Rect()
 
             is Operation.ReplaceStrokes -> {
                 val removed = pageModel.getStrokes(operation.removedIds).filterNotNull()

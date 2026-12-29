@@ -118,6 +118,8 @@ Default gestures in the editor. Most can be changed in **Settings → Gestures**
 #### 🔲 Selection
 * **Drag:** move the selection.
 * **Double tap:** copy the selected writing.
+* **Group:** the chain button makes the selected writing a block. From then on, hold a finger on any of it to select it
+  all, and drag it at once. The same button ungroups it.
 
 ---
 
