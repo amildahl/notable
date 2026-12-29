@@ -21,6 +21,7 @@ import com.ethran.notable.data.db.PageWithData
 import com.ethran.notable.data.model.SheetSize
 import com.ethran.notable.di.ApplicationScope
 import com.ethran.notable.di.IoDispatcher
+import com.ethran.notable.io.obsidian.ObsidianExporter
 import com.ethran.notable.utils.AppResult
 import com.ethran.notable.utils.DomainError
 import com.ethran.notable.utils.ensureNotMainThread
@@ -80,6 +81,9 @@ class ExportEngine @Inject constructor(
     private val log = ShipBook.getLogger("ExportEngine")
 
     @Inject
+    lateinit var obsidianExporter: ObsidianExporter
+
+    @Inject
     lateinit var xoppFile : XoppFile
 
     @Inject
@@ -102,6 +106,22 @@ class ExportEngine @Inject constructor(
 
             ExportFormat.XOPP -> exportAsXopp(target, folderUri, baseFileName, options)
             ExportFormat.INKED_PDF -> exportInkIntoPdf(target, folderUri, baseFileName)
+        }
+    }
+
+    /** Exports to the Obsidian folder of the settings, and returns what to tell the user. */
+    suspend fun exportToObsidian(target: ExportTarget): String = pageSaver.saveAll()
+        .flatMap { obsidianExporter.export(target) }
+        .fold(onSuccess = { it }, onError = { it.userMessage })
+
+    /** Updates the note of a notebook that is being closed, if the settings say so. Only a failure is shown. */
+    fun exportToObsidianOnClose(bookId: String) {
+        val settings = GlobalAppSettings.current
+        if (!settings.obsidianExportOnClose || settings.obsidianFolder == null) return
+        applicationScope.launch {
+            pageSaver.saveAll()
+                .flatMap { obsidianExporter.export(ExportTarget.Book(bookId), onlyChanged = true) }
+                .onError { appEventBus.emit(AppEvent.GenericError(it.userMessage)) }
         }
     }
 

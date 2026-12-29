@@ -6,6 +6,7 @@ import com.ethran.notable.data.AppRepository
 import com.ethran.notable.data.PageSaver
 import com.ethran.notable.data.datastore.GlobalAppSettings
 import com.ethran.notable.data.db.AppDatabase
+import com.ethran.notable.data.db.Page
 import com.ethran.notable.data.personal.PageText
 import com.ethran.notable.data.personal.PageTextDao
 import com.ethran.notable.data.personal.PersonalStartTask
@@ -29,6 +30,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.util.concurrent.ConcurrentHashMap
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlin.coroutines.cancellation.CancellationException
@@ -60,7 +62,7 @@ class PageTextUpdater @Inject constructor(
     val state: StateFlow<ReadingState> = _state.asStateFlow()
 
     /** The version of each page that the engine failed on. It is not tried again until the page changes or a restart. */
-    private val failed = HashMap<String, Long>()
+    private val failed = ConcurrentHashMap<String, Long>()
 
     override suspend fun run() {
         if (!recognizer.isAvailable) return
@@ -101,6 +103,19 @@ class PageTextUpdater @Inject constructor(
         log.e("Could not update the text of the pages: ${e.message}", e)
     } finally {
         withContext(NonCancellable) { recognizer.release() }
+    }
+
+    /**
+     * The text of [page] as saved, for an export, read now if it is out of date. Null if there is none that is up to
+     * date, and none can be read; an older one if the engine failed.
+     */
+    suspend fun textOf(page: Page): String? {
+        val settings = GlobalAppSettings.current
+        val known = texts.get(page.id)
+        if (known != null && known.pageUpdatedAt >= page.updatedAt.time) return known.text
+        if (!settings.recognizeHandwriting || !recognizer.isAvailable) return null
+        val _ = update(page.id, settings.recognitionLanguage)
+        return texts.get(page.id)?.text
     }
 
     /** The latest edited first. */

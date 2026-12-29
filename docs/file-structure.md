@@ -66,6 +66,7 @@ com.ethran.notable/
     - PageContentRenderer.kt / ThumbnailGenerator.kt / ThumbnailQueue.kt — Generating visuals from page data.
     - ThumbnailKey.kt / ThumbnailFiles.kt — Thumbnail file names and their cache folder.
     - FileUtils.kt, share.kt — Generic file and sharing helpers.
+    - obsidian/ — Export to a folder of Markdown notes (ObsidianExporter.kt), what a note looks like and how one is updated (ObsidianNote.kt), and the settings.
 
 - navigation/ — App-wide routing: NotableNavHost, NotableNavigator, NavigationDestination; `notable://` links (DeepLink.kt format, DeepLinkResolver finds or imports the target, DeepLinkHandler opens it); NavRequests (where to go next).
 

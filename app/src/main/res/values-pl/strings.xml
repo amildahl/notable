@@ -105,6 +105,11 @@
     <string name="copy_link">Kopiuj link</string>
     <string name="link_format">Format kopiowanego linku</string>
     <string name="add_page">Dodaj stronę</string>
+    <string name="obsidian_no_folder">Eksportuj notatki do folderu, np. sejfu Obsidian</string>
+    <string name="obsidian_folder">Folder Obsidian: %1$s</string>
+    <string name="obsidian_choose_folder">Wybierz</string>
+    <string name="obsidian_folder_not_local">Wybierz folder na tym urządzeniu lub jego karcie pamięci.</string>
+    <string name="obsidian_export_on_close">Aktualizuj notatkę Obsidian przy zamykaniu zeszytu</string>
     <string name="recognize_handwriting">Rozpoznawaj pismo odręczne, aby je przeszukiwać (na tym urządzeniu)</string>
     <string name="recognition_language">Język pisma</string>
     <string name="recognition_done">Wszystkie strony zostały odczytane.</string>

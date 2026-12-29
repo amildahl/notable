@@ -62,6 +62,18 @@ Core (Maintainer: @Ethran)
     - Each page is A4 wide and as tall as its sheet or content. Images and strokes with at
       least two points are kept, even beside the sheet. Single-point dots are skipped.
 
+### Obsidian (io/obsidian/)
+Not an `ExportFormat`: `ExportEngine.exportToObsidian` writes to the folder chosen in the settings, a vault or any
+folder of Markdown notes. `exportToObsidianOnClose` does it for a notebook being closed, if turned on.
+- A page or notebook is one note, with the properties `created`, `updated` and `source`, its `notable://` link. Each
+  page is its recognized text (if handwriting recognition is on), the Mermaid source of its diagrams, and its image,
+  `attachments/notable-<page id>.png`.
+- An export finds its note by `source` among the notes directly in the folder, so note and notebook can be renamed. A
+  note moved to a subfolder is not found, and a new one is made.
+- Only what lies between the two `%% notable: … %%` marks and the three properties is replaced. If the marks were
+  removed, the export is added below.
+- On closing, only the images of changed pages are drawn again. Images of deleted pages are left in the folder.
+
 ### Minimal interface for new exporters
 - For XOPP, `ExportEngine` passes an `ExportTarget` and an output stream to
   [XoppFile](../app/src/main/java/com/ethran/notable/io/XoppFile.kt). The writer loads the
