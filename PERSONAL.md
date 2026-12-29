@@ -46,6 +46,8 @@ builds and tests, and only then moves `personal`. The one before stays as `perso
 and says where; resolve it there, commit, and run it again.
 
 - Fix a feature on its own branch, then rebuild. A commit on `personal` is for what only `personal` needs.
+- Unplug the tablet before `./gradlew connectedDebugAndroidTest`, or set `ANDROID_SERIAL` to an emulator: the tests
+  uninstall the app afterwards.
 - To add a feature, add its branch to `FEATURES` in the script and commit that on `personal`.
 
 ## Signing key
@@ -78,7 +80,7 @@ It closes both apps, backs the stock notes up to `~/notable-backups/`, and gives
 notes are only read. Images and PDFs are stored by absolute path, so the script points the copy at its own files and
 lists any that are missing or lie outside the data folder. In the copy, sync is off and linked `.xopp` files are let go.
 
-Run it before writing in Notable Personal. Later, `--replace` puts the stock notes in place of what is there, and
-renames the old folder on the tablet rather than deleting it.
+Once Notable Personal has been opened it has a database, if an empty one, and the script stops. `--replace` puts the
+stock notes in place of what is there, and renames the old folder on the tablet rather than deleting it.
 
 The copy works while Notable Personal's database version is not older than stock's: rebuild on the latest upstream first.
