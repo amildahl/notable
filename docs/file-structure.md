@@ -41,7 +41,7 @@ com.ethran.notable/
         - EditorTypes.kt — Basic editor enums (Mode, PlacementMode, Shape).
     - ui/ — Editor-specific UI components (EditorSurface, Topbar, PageMenu, ScrollIndicator, selection bitmap and cues, Select dropdown).
         - toolbar/ — The data-driven toolbar (see `docs/toolbar-architecture.md`); model/ holds its elements, layout and pen presets.
-    - utils/ — Internal editor utilities: drawing and erasing (draw.kt, eraser.kt), lasso selection (Select.kt), page cuts (PageCut.kt), input conversion (handleInput.kt), pens (pen.kt), images (ImageHandler.kt), page thumbnails: reading and writing them (ThumbnailBitmaps.kt), the thumbnails' colours (ThumbnailPalette.kt) and PNG format (PalettePng.kt), e-ink refresh modes (einkHelper.kt, EpdRefreshArbiter.kt), geometry and operations.
+    - utils/ — Internal editor utilities: drawing and erasing (draw.kt, eraser.kt), lasso selection (Select.kt), page cuts (PageCut.kt), rotating and flipping (StrokeTurn.kt), input conversion (handleInput.kt), pens (pen.kt), images (ImageHandler.kt), page thumbnails: reading and writing them (ThumbnailBitmaps.kt), the thumbnails' colours (ThumbnailPalette.kt) and PNG format (PalettePng.kt), e-ink refresh modes (einkHelper.kt, EpdRefreshArbiter.kt), geometry and operations.
     - EditorView.kt — The editor screen (navigation destination); creates the PageView, History and EditorControlTower.
     - EditorViewModel.kt — Editor UI state (`ToolbarUiState`) and the actions on it.
     - SelectionController.kt — Everything done to a selection: opens, moves, resizes, copies and puts it down as one undo step.

@@ -26,6 +26,7 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.platform.LocalDensity
@@ -43,6 +44,7 @@ import com.ethran.notable.data.datastore.BUTTON_SIZE
 import com.ethran.notable.editor.SelectionAction
 import com.ethran.notable.editor.SelectionController
 import com.ethran.notable.editor.ui.toolbar.ToolbarButton
+import com.ethran.notable.editor.utils.StrokeTurn
 import com.ethran.notable.editor.utils.sizeAt
 import compose.icons.FeatherIcons
 import compose.icons.feathericons.Clipboard
@@ -54,6 +56,12 @@ import compose.icons.feathericons.Share2
 val strokeStyle = Stroke(
     width = 2f,
     pathEffect = PathEffect.dashPathEffect(floatArrayOf(10f, 10f), 0f)
+)
+
+private val TURNS = listOf(
+    Triple(StrokeTurn.CLOCKWISE, R.drawable.rotate_clockwise, "Rotate by 90°"),
+    Triple(StrokeTurn.LEFT_TO_RIGHT, R.drawable.flip_left_right, "Flip left to right"),
+    Triple(StrokeTurn.TOP_TO_BOTTOM, R.drawable.flip_top_bottom, "Flip top to bottom"),
 )
 
 /** The open selection, if any, over its page, with its buttons. */
@@ -75,7 +83,12 @@ fun SelectedBitmap(controller: SelectionController) {
             picture = selection.picture.asImageBitmap(),
             onAction = controller::onAction,
         )
-        SelectionButtons(box = box, isResizable = selection.isResizable, onAction = controller::onAction)
+        SelectionButtons(
+            box = box,
+            isResizable = selection.isResizable,
+            isTurnable = selection.isTurnable,
+            onAction = controller::onAction,
+        )
     }
 }
 
@@ -138,15 +151,24 @@ private fun SelectionBox(
 
 /** The buttons over the selection shown in [box] (screen pixels). */
 @Composable
-private fun SelectionButtons(box: IntRect, isResizable: Boolean, onAction: (SelectionAction) -> Unit) {
-    val buttonCount = if (isResizable) 7 else 5
+private fun SelectionButtons(
+    box: IntRect,
+    isResizable: Boolean,
+    isTurnable: Boolean,
+    onAction: (SelectionAction) -> Unit,
+) {
     val toolbarPadding = 4
 
-    // TODO: I think the toolbar is still not in the center.
-    val x = box.width / 2 - buttonCount * (BUTTON_SIZE + 5 * toolbarPadding)
     Row(
         modifier = Modifier
-            .offset { box.topLeft + IntOffset(x, -100) }
+            // Over the middle of the box, as far as the screen's sides leave room.
+            .layout { measurable, constraints ->
+                val buttons = measurable.measure(constraints)
+                val rightmost = (constraints.maxWidth - buttons.width).coerceAtLeast(0)
+                layout(buttons.width, buttons.height) {
+                    buttons.place((box.center.x - buttons.width / 2).coerceIn(0, rightmost), box.top - 100)
+                }
+            }
             .background(Color.White.copy(alpha = 0.8f))
             .padding(toolbarPadding.dp)
             .height(BUTTON_SIZE.dp)
@@ -176,6 +198,14 @@ private fun SelectionButtons(box: IntRect, isResizable: Boolean, onAction: (Sele
                 isSelected = false,
                 onSelect = { onAction(SelectionAction.Resize(percent = -10)) },
                 modifier = size
+            )
+        }
+        if (isTurnable) for ((turn, icon, description) in TURNS) {
+            ToolbarButton(
+                iconId = icon,
+                onSelect = { onAction(SelectionAction.Turn(turn)) },
+                modifier = size,
+                contentDescription = description,
             )
         }
         ToolbarButton(

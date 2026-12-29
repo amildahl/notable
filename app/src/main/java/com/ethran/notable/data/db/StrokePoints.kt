@@ -1,5 +1,7 @@
 package com.ethran.notable.data.db
 
+import com.ethran.notable.editor.utils.StrokeTurn
+
 /**
  * The points of a stroke, with one array per field. As in the stored form, an optional field such as
  * the pressure is there for all points or for none.
@@ -57,6 +59,22 @@ class StrokePoints(
         ys = FloatArray(size) { ys[it] + dy },
         pressures, tiltXs, tiltYs, dts,
     )
+
+    /** After [turn] around the page's corner and a move by ([dx], [dy]). The pen's tilt turns along. */
+    fun turned(turn: StrokeTurn, dx: Float, dy: Float) = StrokePoints(
+        xs = FloatArray(size) { turn.xx * xs[it] + turn.xy * ys[it] + dx },
+        ys = FloatArray(size) { turn.yx * xs[it] + turn.yy * ys[it] + dy },
+        pressures,
+        tiltXs = turnedTilt(turn.xx, turn.xy),
+        tiltYs = turnedTilt(turn.yx, turn.yy),
+        dts,
+    )
+
+    /** One of the two factors is 0: the tilt along an axis comes from one axis. */
+    private fun turnedTilt(fromX: Int, fromY: Int): ByteArray? {
+        val source = if (fromX != 0) tiltXs else tiltYs
+        return if (fromX + fromY > 0) source else source?.let { tilt -> ByteArray(size) { (-tilt[it]).toByte() } }
+    }
 
     /** With every pressure divided by [maxPressure] and kept within [0, 1]. */
     fun withNormalizedPressure(maxPressure: Float) = StrokePoints(
