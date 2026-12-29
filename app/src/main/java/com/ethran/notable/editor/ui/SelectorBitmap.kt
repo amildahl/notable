@@ -14,7 +14,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
@@ -23,6 +25,9 @@ import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.onPlaced
+import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -93,6 +98,8 @@ private fun SelectionBox(
     // The view without a button's width at each edge, where the toolbar may be.
     val middle = view.deflate(with(density) { BUTTON_SIZE.dp.roundToPx() })
     val fillsView = box.intersect(middle) == middle
+    // Read by the drag only, never by composition.
+    var placed by remember { mutableStateOf<LayoutCoordinates?>(null) }
 
     Spacer(
         modifier = Modifier
@@ -104,10 +111,21 @@ private fun SelectionBox(
                 drawRect(Color.Gray, corner.toOffset(), box.size.toSize(), style = strokeStyle)
                 drawImage(picture, dstOffset = corner, dstSize = box.size)
             }
+            .onPlaced { placed = it }
             .pointerInput(onAction) {
-                detectDragGestures(onDragStart = { onAction(SelectionAction.StartDrag) }) { change, dragAmount ->
-                    change.consume()
-                    onAction(SelectionAction.Drag(dragAmount))
+                fun onScreen(y: Float) = (placed?.positionInParent()?.y ?: 0f) + y
+                try {
+                    detectDragGestures(
+                        onDragStart = { onAction(SelectionAction.StartDrag(fingerY = onScreen(it.y))) },
+                        onDragEnd = { onAction(SelectionAction.EndDrag) },
+                        onDragCancel = { onAction(SelectionAction.EndDrag) },
+                    ) { change, dragAmount ->
+                        change.consume()
+                        onAction(SelectionAction.Drag(dragAmount, fingerY = onScreen(change.position.y)))
+                    }
+                } finally {
+                    // Also when the selection goes away under the finger.
+                    onAction(SelectionAction.EndDrag)
                 }
             }
             .combinedClickable(

@@ -45,6 +45,7 @@ com.ethran.notable/
     - EditorView.kt — The editor screen (navigation destination); creates the PageView, History and EditorControlTower.
     - EditorViewModel.kt — Editor UI state (`ToolbarUiState`) and the actions on it.
     - SelectionController.kt — Everything done to a selection: opens, moves, resizes, copies and puts it down as one undo step.
+    - SelectionAutoScroll.kt — Scrolls the page while a selection is dragged near the top or bottom of the view.
     - EditorControlTower.kt — High-level coordination of editor components; the gesture actions.
     - PageView.kt — The editor's view of the shown page: page changes, scroll and zoom, the screen bitmap.
     - OpenPage.kt — Snapshot of the page a PageView shows.
