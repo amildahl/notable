@@ -12,12 +12,12 @@ class SyncPathsAndroidTest {
     @Test(timeout = 10000)
     fun app_context_and_sync_paths_are_valid() {
         val appContext = InstrumentationRegistry.getInstrumentation().targetContext
-        assertEquals("com.ethran.notable", appContext.packageName)
+        assertEquals("com.ethran.notable.personal", appContext.packageName)
 
-        assertEquals("/notable", SyncPaths.rootDir())
-        assertEquals("/notable/notebooks", SyncPaths.notebooksDir())
-        assertEquals("/notable/deletions", SyncPaths.tombstonesDir())
-        assertEquals("/notable/folders.json", SyncPaths.foldersFile())
+        assertEquals("/notable-personal", SyncPaths.rootDir())
+        assertEquals("/notable-personal/notebooks", SyncPaths.notebooksDir())
+        assertEquals("/notable-personal/deletions", SyncPaths.tombstonesDir())
+        assertEquals("/notable-personal/folders.json", SyncPaths.foldersFile())
     }
 }
 
