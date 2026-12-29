@@ -10,11 +10,13 @@ import com.ethran.notable.data.model.SimplePointF
 import com.ethran.notable.editor.state.ClipboardStore
 import com.ethran.notable.editor.state.History
 import com.ethran.notable.editor.utils.LassoMode
+import com.ethran.notable.editor.utils.StrokeTurn
 import com.ethran.notable.editor.utils.handleSelect
 import com.ethran.notable.testing.SheetPageViews
 import com.ethran.notable.testing.TestNotebookSeeder
 import com.ethran.notable.testing.createEditorViewModelForTest
 import com.ethran.notable.testing.onMain
+import com.ethran.notable.testing.rows
 import com.ethran.notable.testing.waitForCondition
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.cancel
@@ -121,6 +123,31 @@ class SelectionUndoTest {
             history.redo()
             assertEquals("one redo", moved, looks())
         }
+    }
+
+    @Test(timeout = 60000)
+    fun turnsAndAMove_areOneUndoStep_andSaved() = runBlocking {
+        val before = view.strokes
+        val middle = selection.state.selection!!.bounds
+        onMain {
+            selection.onAction(SelectionAction.Turn(StrokeTurn.CLOCKWISE))
+            val turned = selection.state.selection!!.bounds
+            assertEquals("turned around its middle", middle.exactCenterX(), turned.exactCenterX(), 1f)
+            assertEquals("its width is now its height", middle.width().toFloat(), turned.height().toFloat(), 2f)
+            selection.onAction(SelectionAction.Turn(StrokeTurn.LEFT_TO_RIGHT))
+            moveTo(50, 0)
+            tower.dropSelection()
+        }
+        val after = view.strokes.associateBy { it.id }
+        for (stroke in before) {
+            val written = after.getValue(stroke.id)
+            assertEquals("height", stroke.right - stroke.left, written.bottom - written.top, 0.01f)
+        }
+        val _ = views.data.pageSaver.saveAll()
+        val stored = views.data.storedStrokes(view.currentPageId)
+        assertEquals("saved", after.values.toList().rows(), stored.rows())
+        onMain { history.undo() }
+        assertEquals("one undo", before.associate { it.id to it.points }, view.strokes.associate { it.id to it.points })
     }
 
     @Test(timeout = 60000)

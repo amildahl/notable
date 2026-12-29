@@ -118,6 +118,7 @@ Default gestures in the editor. Most can be changed in **Settings → Gestures**
 #### 🔲 Selection
 * **Drag:** move the selection.
 * **Double tap:** copy the selected writing.
+* **Rotate and flip:** with the buttons above the selection, when it holds handwriting only.
 
 ---
 
@@ -148,7 +149,6 @@ This is a rough, unordered list of ideas and in-progress work, not a committed s
 - Sync: stabilize WebDAV sync.
 - Better selection tools:
   - Stroke editing (color, size, etc.)
-  - Rotate and flip selection
   - Auto‑scroll when dragging a selection near screen edges
   - Easier selection movement, including dragging while scrolling
 - PDF improvements:

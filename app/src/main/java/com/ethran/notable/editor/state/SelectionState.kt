@@ -36,6 +36,9 @@ data class Selection(
 
     /** Only a single image can be resized. */
     val isResizable: Boolean get() = images.size == 1 && strokes.isEmpty()
+
+    /** Only strokes can be rotated and flipped: a stored image has no direction. */
+    val isTurnable: Boolean get() = images.isEmpty()
 }
 
 /**

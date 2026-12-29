@@ -16,6 +16,7 @@ import com.ethran.notable.editor.state.Operation
 import com.ethran.notable.editor.state.PlacementMode
 import com.ethran.notable.editor.state.Selection
 import com.ethran.notable.editor.state.SelectionState
+import com.ethran.notable.editor.utils.StrokeTurn
 import com.ethran.notable.editor.utils.imageBoundsInt
 import com.ethran.notable.editor.utils.offsetImage
 import com.ethran.notable.editor.utils.offsetStroke
@@ -23,6 +24,7 @@ import com.ethran.notable.editor.utils.pictureScale
 import com.ethran.notable.editor.utils.selectionBitmap
 import com.ethran.notable.editor.utils.selectionBounds
 import com.ethran.notable.editor.utils.sizeAt
+import com.ethran.notable.editor.utils.turnStroke
 import com.ethran.notable.io.copyBitmapToClipboard
 import com.ethran.notable.io.shareBitmap
 import com.ethran.notable.utils.checkMainThread
@@ -47,6 +49,7 @@ sealed interface SelectionAction {
     data object Share : SelectionAction
     data object Delete : SelectionAction
     data class Resize(val percent: Int) : SelectionAction
+    data class Turn(val turn: StrokeTurn) : SelectionAction
     data object Cut : SelectionAction
     data object Copy : SelectionAction
     data object Duplicate : SelectionAction
@@ -83,6 +86,7 @@ class SelectionController(
             SelectionAction.Share -> state.selection?.let { shareBitmap(page.context, it.picture) }
             SelectionAction.Delete -> delete()
             is SelectionAction.Resize -> resize(action.percent)
+            is SelectionAction.Turn -> turn(action.turn)
             SelectionAction.Cut -> {
                 copyToClipboard()
                 delete()
@@ -176,18 +180,33 @@ class SelectionController(
         }
         // It grows and shrinks around its middle: moved back by half the size change.
         val back = IntOffset(image.width * percent / 200, image.height * percent / 200)
-        val resized = try {
-            selection.copy(
-                images = listOf(image),
-                bounds = imageBoundsInt(listOf(image)),
-                displacement = selection.displacement - back,
-            ).withPictureRedrawn()
+        val resized = selection.copy(
+            images = listOf(image),
+            bounds = imageBoundsInt(listOf(image)),
+            displacement = selection.displacement - back,
+        )
+        showChanged(resized, hintIfTooLarge = "Image is too large to resize.")
+    }
+
+    /** Turns the strokes around the middle of the selection. */
+    private fun turn(turn: StrokeTurn) {
+        val selection = state.selection?.takeIf { it.isTurnable } ?: return
+        val middle = selection.bounds
+        val strokes = selection.strokes.map { turnStroke(it, turn, middle.exactCenterX(), middle.exactCenterY()) }
+        val turned = selection.copy(strokes = strokes, bounds = selectionBounds(emptyList(), strokes))
+        showChanged(turned, hintIfTooLarge = "The selection is too large to turn.")
+    }
+
+    /** Shows [changed], the open selection with other content, unless there is no memory for its picture. */
+    private fun showChanged(changed: Selection, hintIfTooLarge: String) {
+        val redrawn = try {
+            changed.withPictureRedrawn()
         } catch (e: OutOfMemoryError) {
-            log.e("No memory for the resized picture", e)
-            viewModel.showHint("Image is too large to resize.", durationMs = 3000)
+            log.e("No memory for the changed selection's picture", e)
+            viewModel.showHint(hintIfTooLarge, durationMs = 3000)
             return
         }
-        state.update { resized }
+        state.update { redrawn }
         refreshPage()
     }
 
