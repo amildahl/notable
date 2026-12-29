@@ -18,6 +18,7 @@ import com.ethran.notable.ui.views.LibraryDestination
 import com.ethran.notable.ui.views.NewNotebookDestination
 import com.ethran.notable.ui.views.PagesDestination
 import com.ethran.notable.ui.views.SystemInformationDestination
+import com.ethran.notable.ui.views.WebPageDestination
 import com.ethran.notable.ui.views.WelcomeDestination
 import com.ethran.notable.utils.hasUsableStorage
 import io.shipbook.shipbooksdk.ShipBook
@@ -113,6 +114,10 @@ class NotableNavigator(
 
     fun goToBugReport(){
         navController.navigate(BugReportDestination.route)
+    }
+
+    fun goToWebPage(url: String, reason: String) {
+        navController.navigate(WebPageDestination.createRoute(url, reason))
     }
 
     fun goToPages(bookId: String) {

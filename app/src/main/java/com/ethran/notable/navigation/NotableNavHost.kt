@@ -26,6 +26,8 @@ import com.ethran.notable.ui.views.SettingsDestination
 import com.ethran.notable.ui.views.SettingsView
 import com.ethran.notable.ui.views.SystemInformationDestination
 import com.ethran.notable.ui.views.SystemInformationView
+import com.ethran.notable.ui.views.WebPageDestination
+import com.ethran.notable.ui.views.WebPageScreen
 import com.ethran.notable.ui.views.WelcomeDestination
 import com.ethran.notable.ui.views.WelcomeView
 import io.shipbook.shipbooksdk.ShipBook
@@ -154,6 +156,20 @@ fun NotableNavHost(
                 route = BugReportDestination.route,
             ) {
                 BugReportScreen(goBack = { appNavigator.goBack() })
+                appNavigator.cleanCurrentPageId()
+            }
+            composable(
+                route = WebPageDestination.routeWithArgs,
+            ) {
+                WebPageScreen(
+                    url = it.arguments?.getString(WebPageDestination.URL_ARG).orEmpty(),
+                    reason = it.arguments?.getString(WebPageDestination.REASON_ARG).orEmpty(),
+                    onClose = { appNavigator.goBack() },
+                    onImport = { target ->
+                        appNavigator.goBack()
+                        appNavigator.showPage(target.pageId, target.bookId)
+                    },
+                )
                 appNavigator.cleanCurrentPageId()
             }
         }

@@ -39,6 +39,8 @@ import com.ethran.notable.data.db.KvProxy
 import com.ethran.notable.data.db.StrokeMigrationHelper
 import com.ethran.notable.editor.canvas.CanvasEventBus
 import com.ethran.notable.editor.utils.DeviceCompat
+import com.ethran.notable.io.shared.SharedImporter
+import com.ethran.notable.io.shared.sharedIn
 import com.ethran.notable.editor.utils.disableFirmwareScrollRefresh
 import com.ethran.notable.navigation.DeepLink
 import com.ethran.notable.navigation.DeepLinkResolver
@@ -105,6 +107,9 @@ class MainActivity : ComponentActivity() {
     lateinit var deepLinkResolver: dagger.Lazy<DeepLinkResolver>
 
     @Inject
+    lateinit var sharedImporter: dagger.Lazy<SharedImporter>
+
+    @Inject
     lateinit var snackDispatcher: SnackDispatcher
 
     @Inject
@@ -138,7 +143,7 @@ class MainActivity : ComponentActivity() {
 
         // A recreated activity restores its back stack and gets its launching intent again: the page
         // or link it opened at the start is already open.
-        if (savedInstanceState == null) navRequests.startFresh(linkIn(intent))
+        if (savedInstanceState == null && !importShared(intent)) navRequests.startFresh(linkIn(intent))
 
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
@@ -219,7 +224,14 @@ class MainActivity : ComponentActivity() {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        linkIn(intent)?.let(navRequests::open)
+        if (!importShared(intent)) linkIn(intent)?.let(navRequests::open)
+    }
+
+    /** False if [intent] shares nothing that can be imported. */
+    private fun importShared(intent: Intent): Boolean {
+        val shared = sharedIn(intent) ?: return false
+        navRequests.import(getString(R.string.shared_importing)) { sharedImporter.get().import(shared) }
+        return true
     }
 
     /** The Notable link [intent] carries, or null. An unrecognized one is reported. */

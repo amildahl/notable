@@ -147,7 +147,7 @@ Storage access is required to manage notes, assets, and to observe PDF backgroun
 The app supports the following formats:
 
 - **Obsidian** — pages and notebooks can be exported to a folder of Markdown notes, with their image and, if recognized, their text. Exporting again updates the note and keeps what you added to it. Choose the folder in Settings → General.
-- **PDF** — export and import supported. A notebook made from a PDF can also save its ink into a copy of that PDF, as annotations other readers show. A computer can also push a PDF to the tablet, and the notebook shows each new version (see [Receiving PDFs from a computer](#receiving-pdfs-from-a-computer)).
+- **PDF** — export and import supported. Share a PDF or a web article to Notable from another app to write on it: an article becomes a PDF with a wide margin. If Notable can't read a page by itself, it opens it so that you can sign in and import what you see. A notebook made from a PDF can also save its ink into a copy of that PDF, as annotations other readers show. A computer can also push a PDF to the tablet, and the notebook shows each new version (see [Receiving PDFs from a computer](#receiving-pdfs-from-a-computer)).
 - **PNG** — export supported for handwriting selections, individual pages, and entire books.  
 - **JPEG** — export supported for individual pages.  
 - **XOPP** — export and import partially supported. Only stroke and image data are preserved; tool information for strokes may be lost when files are opened and saved with [Xournal++](https://xournalpp.github.io/). Backgrounds are not exported.  

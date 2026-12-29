@@ -8,7 +8,8 @@ Overview
 - Entrypoint: `ImportEngine.import(uri, options)` — a suspend `@WorkerThread` function returning
   `AppResult<List<String>, DomainError>` (the ids of the imported pages, or the error).
 - Callers: the library's import buttons (`LibraryViewModel.onXoppFile` / `onPdfFile`) and
-  `notable://` PDF links (`DeepLinkResolver.import`, which always links the file). The PDF receiver
+  `notable://` PDF links (`DeepLinkResolver.import`, which always links the file), and what another
+  app shares (`SharedImporter`, which always copies: access to it can't be kept). The PDF receiver
   imports the first push of a file name through the same `DeepLinkResolver.import`
   (`PdfReceiver.findOrImport`).
 - Options (ImportOptions):
@@ -59,6 +60,22 @@ Currently supported formats
       a wide one. The PDF is drawn, and rendered, at the sheet's width. The notebook's
       `defaultSheet`, for pages added later, is the first page's sheet. A page whose size can't be
       read, and a PDF notebook imported before sheets, stays an infinite canvas.
+- Web link shared from another app (io/shared/)
+    - The page is downloaded without cookies. A PDF is imported as such; of a web page, Readability4J finds the
+      article (WebArticle.kt), and MuPDF lays it out as a PDF with a wide right margin for notes (ArticlePdf.kt),
+      which is then imported as above
+    - Not imported so: a page that needs a login, has no article (mostly as JavaScript builds it), or says in its
+      metadata that it is not free to read (`isAccessibleForFree`), even if the text could be had. It opens in a
+      WebView in the app instead (WebPageView.kt), with the reason. There its scripts run, the user can sign in with
+      their own account, and "Import this page" makes the notebook
+    - From that view only what can be seen is taken (assets/shared/shown-page.js): no text that is hidden, blurred,
+      cut off, or out of reach as the page can't be scrolled, and nothing while something lies over the page. Sites
+      often send the part for subscribers along and hide it. Images that need the sign-in are left out
+    - The WebView keeps sign-ins until "Forget sign-ins". They are in no backup, and what pages write to the
+      console is kept out of the log, which bug reports include. Google lets nobody sign in inside an app's WebView
+    - Readability4J can drop short parts that are mostly links, such as entries of a list
+    - MuPDF embeds its whole font for Chinese, Japanese and Korean if the article has any such character, which
+      makes the file 20 MB
 
 ### Minimal interface for new importers
 - Detect the format in ImportEngine.import and add a `handleImport…` function that creates the

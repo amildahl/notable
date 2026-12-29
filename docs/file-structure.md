@@ -67,6 +67,7 @@ com.ethran.notable/
     - ThumbnailKey.kt / ThumbnailFiles.kt — Thumbnail file names and their cache folder.
     - FileUtils.kt, share.kt — Generic file and sharing helpers.
     - obsidian/ — Export to a folder of Markdown notes (ObsidianExporter.kt), what a note looks like and how one is updated (ObsidianNote.kt), and the settings.
+    - shared/ — What other apps share to Notable: what an intent has (SharedContent.kt), and making a notebook of it (SharedImporter.kt): a PDF, or the article at a web link (WebSource.kt, WebArticle.kt, ArticleImage.kt, ArticlePdf.kt), also as shown in the app's own page view (ShownPage.kt, ui/views/WebPageView.kt).
 
 - navigation/ — App-wide routing: NotableNavHost, NotableNavigator, NavigationDestination; `notable://` links (DeepLink.kt format, DeepLinkResolver finds or imports the target, DeepLinkHandler opens it); NavRequests (where to go next).
 

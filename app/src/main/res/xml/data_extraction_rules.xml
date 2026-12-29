@@ -1,14 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?><!--
    Backup and device transfer on Android 12 and newer. Everything is included except the PDF
    receiver's secrets (token, Wi-Fi Direct name and password; ReceiverSecrets): a restored or moved
-   Notable starts with new ones.
+   Notable starts with new ones. The sign-ins to web sites that the WebView keeps are left out too.
    See https://developer.android.com/about/versions/12/backup-restore#xml-changes
 -->
 <data-extraction-rules>
     <cloud-backup>
         <exclude domain="sharedpref" path="pdf_receiver.xml" />
+        <exclude domain="root" path="app_webview" />
     </cloud-backup>
     <device-transfer>
         <exclude domain="sharedpref" path="pdf_receiver.xml" />
+        <exclude domain="root" path="app_webview" />
     </device-transfer>
 </data-extraction-rules>

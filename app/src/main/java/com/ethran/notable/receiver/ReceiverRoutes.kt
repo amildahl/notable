@@ -249,7 +249,7 @@ internal fun responseFor(pushed: Pushed, page: Int?): Pair<HttpStatusCode, Strin
             else -> "Updated"
         }
 
-        is Target.AskToImport -> HttpStatusCode.Accepted to "Written; no notebook follows it"
+        is Target.AskToImport, is Target.WebPage -> HttpStatusCode.Accepted to "Written; no notebook follows it"
         is Target.Failed -> HttpStatusCode.Accepted to "Written; no notebook follows it: ${target.message}"
     }
 

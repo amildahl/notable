@@ -20,6 +20,9 @@ class NavRequests @Inject constructor() {
         /** A target already resolved, by the PDF receiver. */
         data class Show(val target: DeepLinkResolver.Target) : Request
 
+        /** What another app shared: [message] is shown while [run] imports it. */
+        data class Import(val message: String, val run: suspend () -> DeepLinkResolver.Target) : Request
+
         /** The page open when the app was last used, if reopening it is on. */
         data object ReopenLastPage : Request
     }
@@ -34,6 +37,10 @@ class NavRequests @Inject constructor() {
 
     fun show(target: DeepLinkResolver.Target) {
         channel.trySend(Request.Show(target))
+    }
+
+    fun import(message: String, run: suspend () -> DeepLinkResolver.Target) {
+        channel.trySend(Request.Import(message, run))
     }
 
     /**
