@@ -49,7 +49,10 @@ Core (Maintainer: @Ethran)
 - Ink into a copy of the notebook's PDF (`INKED_PDF`, PdfInkExporter.kt)
     - Book only, and only one with pages that show a PDF. The copy is a new file, `<title> with ink.pdf`; the
       PDF itself is only read. Its content is kept as it is, so its text can still be selected and searched
-    - Each stroke is an ink annotation. It has one width: the average for a pen that follows the pressure
+    - Each stroke is an ink annotation. A fountain, brush or calligraphy pen keeps its
+      varying width, as shapes in the annotation's appearance (PdfStrokeShape.kt). A reader that draws the
+      line anew, and a device without an ARM processor, use one width: the average. So do the charcoal pens,
+      whose texture is not kept
     - Left out: images, and the ink of pages that don't show that PDF (the message says how many). Ink beside
       the sheet is in the file, but lies outside the PDF page
 - XOPP (Xournal++)

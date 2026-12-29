@@ -1,9 +1,12 @@
 package com.ethran.notable.io
 
 import android.content.Context
+import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
+import android.graphics.Path
 import android.graphics.pdf.PdfDocument
+import androidx.compose.ui.geometry.Offset
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.artifex.mupdf.fitz.Document
@@ -15,12 +18,15 @@ import com.ethran.notable.data.db.BookRepository
 import com.ethran.notable.data.db.Notebook
 import com.ethran.notable.data.db.Page
 import com.ethran.notable.data.db.PageRepository
+import com.ethran.notable.data.db.Stroke
 import com.ethran.notable.data.model.SheetSize
+import com.ethran.notable.editor.drawing.StrokeRenderer
 import com.ethran.notable.editor.utils.Pen
 import com.ethran.notable.testing.TestDatabaseFactory
 import com.ethran.notable.testing.createAppRepositoryForTest
 import com.ethran.notable.testing.testStroke
 import com.ethran.notable.utils.AppResult
+import com.ethran.notable.utils.DomainError
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
 import org.junit.After
@@ -150,6 +156,39 @@ class PdfInkExportTest {
         val drawn = renderPdfPageMuPdf(copy.path, pageIndex = 0, targetWidthPx = 1684, resolutionModifier = 1f)!!
         assertEquals("lies on its side", 1684 to 1190, drawn.width to drawn.height)
         assertEquals("drawn", Color.BLUE, drawn.getPixel(1420, 304))
+    }
+
+    // Drawn by a stand-in: the BOOX pens run on ARM only, and tests must pass on an x86 emulator too.
+    @Test
+    fun aFountainPenStroke_keepsItsShape_alsoOnARotatedPage() = runBlocking {
+        read(source) { pdf ->
+            (pdf.loadPage(1) as PDFPage).getObject().put("Rotate", 90)
+            pdf.save(source.path + ".rotated", "compress")
+        }
+        val _ = File(source.path + ".rotated").copyTo(source, overwrite = true)
+        val pages = listOf(pdfPage(0), pdfPage(1).copy(sheet = SheetSize(1684, 1190)))
+        val book = seedNotebook(pages)
+        for (page in pages) db.strokeDao().create(testStroke(page.id, x = 200f, y = 400f).copy(pen = Pen.FOUNTAIN, color = Color.RED))
+        // Thin at the left end, 80 high at the right one, where a line of the stroke's width would be 5 high.
+        exporter.penRenderer = object : StrokeRenderer {
+            override fun drawStroke(canvas: Canvas, stroke: Stroke, offset: Offset): AppResult<Unit, DomainError> {
+                val wedge = Path().apply { moveTo(200f, 400f); lineTo(300f, 360f); quadTo(310f, 400f, 300f, 440f); close() }
+                canvas.drawPath(wedge, Paint().apply { color = stroke.color })
+                canvas.drawLine(300f, 500f, 400f, 500f, Paint().apply { strokeWidth = 20f })
+                return AppResult.Success(Unit)
+            }
+        }
+
+        val (copy, _) = export(book)
+
+        for ((index, width) in listOf(0 to 1190, 1 to 1684)) {
+            val drawn = renderPdfPageMuPdf(copy.path, pageIndex = index, targetWidthPx = width, resolutionModifier = 1f)!!
+            assertEquals("the thick end of page $index", Color.RED, drawn.getPixel(295, 435))
+            assertEquals("beside the thin end", Color.WHITE, drawn.getPixel(210, 420))
+            assertEquals("a line", Color.RED, drawn.getPixel(350, 508))
+            assertEquals("beside the line", Color.WHITE, drawn.getPixel(350, 515))
+        }
+        read(copy) { pdf -> assertEquals("still ink", PDFAnnotation.TYPE_INK, pdf.annotations(0).single().type) }
     }
 
     @Test

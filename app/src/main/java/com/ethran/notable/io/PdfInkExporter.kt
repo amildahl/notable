@@ -2,16 +2,22 @@ package com.ethran.notable.io
 
 import android.content.Context
 import android.graphics.Color
+import androidx.annotation.VisibleForTesting
+import com.artifex.mupdf.fitz.Buffer
 import com.artifex.mupdf.fitz.Document
+import com.artifex.mupdf.fitz.Matrix
 import com.artifex.mupdf.fitz.PDFAnnotation
 import com.artifex.mupdf.fitz.PDFDocument
 import com.artifex.mupdf.fitz.PDFPage
 import com.artifex.mupdf.fitz.Point
+import com.artifex.mupdf.fitz.Rect
 import com.ethran.notable.data.db.BookRepository
 import com.ethran.notable.data.db.PageWithData
 import com.ethran.notable.data.db.Stroke
 import com.ethran.notable.data.model.BackgroundType
 import com.ethran.notable.di.IoDispatcher
+import com.ethran.notable.editor.drawing.StrokeRenderer
+import com.ethran.notable.editor.drawing.StrokeRenderers
 import com.ethran.notable.editor.drawing.backgroundWidth
 import com.ethran.notable.editor.utils.Pen
 import com.ethran.notable.utils.AppResult
@@ -20,14 +26,20 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import io.shipbook.shipbooksdk.ShipBook
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.withContext
+import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.IOException
+import java.util.Locale
+import java.util.zip.DeflaterOutputStream
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlin.coroutines.cancellation.CancellationException
 
 /** How much of a page shows through a marker. */
 private const val MARKER_OPACITY = 0.5f
+
+/** The pens whose strokes vary in width. The textured ones can't be drawn with shapes, and the others have one width. */
+private val SHAPED_PENS = setOf(Pen.FOUNTAIN, Pen.BRUSH, Pen.CALLIGRAPHY)
 
 /** The least part of its width that a stroke of a pressure-sensitive pen gets, however light. */
 private const val LIGHTEST_STROKE = 0.25f
@@ -36,7 +48,8 @@ private const val LIGHTEST_STROKE = 0.25f
  * Saves the ink of a notebook made from a PDF as ink annotations in a copy of that PDF: one annotation per stroke, so
  * other readers show it and can remove it, and the PDF's own content, its text too, stays as it is.
  *
- * An ink annotation has one width, so strokes of a pressure-sensitive pen get their average one.
+ * An ink annotation has one width, the average one for a pressure-sensitive pen. For the pens that vary it, the
+ * annotation also gets the shape that Notable draws, and that is what readers show.
  */
 @Singleton
 class PdfInkExporter @Inject constructor(
@@ -46,6 +59,9 @@ class PdfInkExporter @Inject constructor(
     @param:IoDispatcher private val ioDispatcher: CoroutineDispatcher,
 ) {
     private val log = ShipBook.getLogger("PdfInkExporter")
+
+    @VisibleForTesting
+    internal var penRenderer: StrokeRenderer = StrokeRenderers.current
 
     /** What ends up in the copy: by index of the PDF's pages, the notebook pages with ink that show them. */
     private class InkedPages(val source: File, val byPdfPage: Map<Int, List<PageWithData>>, val leftOut: Int)
@@ -107,7 +123,7 @@ class PdfInkExporter @Inject constructor(
                 if (index !in 0..<pageCount) continue
                 val pdfPage = pdf.loadPage(index) as PDFPage
                 try {
-                    for (page in pages) addInk(pdfPage, page)
+                    for (page in pages) addInk(pdf, pdfPage, page)
                 } finally {
                     pdfPage.destroy()
                 }
@@ -135,26 +151,54 @@ class PdfInkExporter @Inject constructor(
         }
     }
 
-    private fun addInk(pdfPage: PDFPage, page: PageWithData) {
+    private fun addInk(pdf: PDFDocument, pdfPage: PDFPage, page: PageWithData) {
         val bounds = pdfPage.bounds
         // The editor shows a PDF page as wide as the sheet.
         val scale = (bounds.x1 - bounds.x0) / backgroundWidth(page.page.sheet)
+        // MuPDF counts from the top of the page as shown, the PDF itself mostly from the bottom, before a rotation.
+        val toPdf = Matrix(scale, 0f, 0f, scale, bounds.x0, bounds.y0).concat(Matrix.Inverted(pdfPage.transform))
+        val shaped = mutableListOf<Pair<PDFAnnotation, Stroke>>()
         for (stroke in page.strokes) {
             if (stroke.points.isEmpty()) continue
             val annotation = pdfPage.createAnnotation(PDFAnnotation.TYPE_INK)
-            try {
-                annotation.setInkList(arrayOf(inkPoints(stroke, scale, bounds.x0, bounds.y0)))
-                annotation.setBorderWidth(strokeWidth(stroke) * scale)
-                annotation.setColor(
-                    floatArrayOf(Color.red(stroke.color) / 255f, Color.green(stroke.color) / 255f, Color.blue(stroke.color) / 255f)
-                )
-                annotation.setOpacity(if (stroke.pen == Pen.MARKER) MARKER_OPACITY else Color.alpha(stroke.color) / 255f)
-                annotation.setModificationDate(stroke.updatedAt)
-                val _ = annotation.update()
-            } finally {
-                annotation.destroy()
-            }
+            annotation.setInkList(arrayOf(inkPoints(stroke, scale, bounds.x0, bounds.y0)))
+            annotation.setBorderWidth(strokeWidth(stroke) * scale)
+            annotation.setColor(
+                floatArrayOf(Color.red(stroke.color) / 255f, Color.green(stroke.color) / 255f, Color.blue(stroke.color) / 255f)
+            )
+            annotation.setOpacity(if (stroke.pen == Pen.MARKER) MARKER_OPACITY else Color.alpha(stroke.color) / 255f)
+            annotation.setModificationDate(stroke.updatedAt)
+            if (stroke.pen in SHAPED_PENS) shaped += annotation to stroke else annotation.destroy()
         }
+        // Draws all the lines. One by one, each would take longer the more there are: seconds for a full page.
+        val _ = pdfPage.update()
+        for ((annotation, stroke) in shaped) {
+            PdfStrokeShape.of(stroke, penRenderer, toPdf)?.let { showShape(pdf, annotation, it, stroke.color) }
+            annotation.destroy()
+        }
+    }
+
+    /** Replaces the line that MuPDF drew for the [annotation] by the [shape]. */
+    private fun showShape(pdf: PDFDocument, annotation: PDFAnnotation, shape: PdfStrokeShape, color: Int) {
+        val bounds = Rect(shape.bounds.left, shape.bounds.top, shape.bounds.right, shape.bounds.bottom)
+        annotation.`object`.put("Rect", bounds)
+        val appearance = annotation.`object`.get("AP").get("N")
+        appearance.put("BBox", bounds)
+        appearance.put("Matrix", Matrix.Identity())
+        val opacity = pdf.newDictionary().apply {
+            put("ca", Color.alpha(color) / 255f)
+            put("CA", Color.alpha(color) / 255f)
+        }
+        val states = pdf.newDictionary().apply { put("Ink", opacity) }
+        appearance.put("Resources", pdf.newDictionary().apply { put("ExtGState", states) })
+        val rgb = listOf(Color.red(color), Color.green(color), Color.blue(color))
+            .joinToString(" ") { String.format(Locale.ROOT, "%.3f", it / 255f) }
+        val packed = ByteArrayOutputStream()
+        DeflaterOutputStream(packed).use { it.write("/Ink gs $rgb rg $rgb RG\n${shape.operators}".toByteArray()) }
+        val content = Buffer()
+        content.writeBytes(packed.toByteArray())
+        appearance.put("Filter", pdf.newName("FlateDecode"))
+        appearance.writeRawStream(content)
     }
 
     private fun inkPoints(stroke: Stroke, scale: Float, left: Float, top: Float): Array<Point> {
