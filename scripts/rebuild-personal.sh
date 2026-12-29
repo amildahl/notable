@@ -13,6 +13,15 @@ set -euo pipefail
 FEATURES=(
     feat/page-cut-improvements
     feat/selection-autoscroll
+    feat/selection-rotate-flip
+    feat/personal-db
+    feat/ink-blocks
+    feat/writable-margins
+    feat/pdf-annotation-save
+    feat/handwriting-recognition
+    feat/obsidian-export
+    feat/share-to-notable
+    feat/sketch-to-mermaid
 )
 
 SIGNING_ENV="${NOTABLE_SIGNING_ENV:-$HOME/.config/notable-personal/signing.env}"
