@@ -91,6 +91,22 @@
     <string name="copy_link">Copy link</string>
     <string name="link_format">Copied link format</string>
     <string name="add_page">Add Page</string>
+    <string name="sketch_to_mermaid">Clean up sketched sequence diagrams with Claude</string>
+    <string name="sketch_to_mermaid_how">Select a sketch and choose “Clean up” to get a drawn diagram beside it. For this, the picture of the selection leaves the tablet: it is sent to Anthropic\'s Claude API over the internet, with your API key and at your cost, each time you confirm it. Nothing else is sent.</string>
+    <string name="claude_api_key">Claude API key</string>
+    <string name="claude_api_key_stored">Claude API key: one is stored, encrypted, on this tablet</string>
+    <string name="claude_api_key_store">Store key</string>
+    <string name="claude_api_key_remove">Remove key</string>
+    <string name="diagram_clean_up">Clean up</string>
+    <string name="diagram_copy_source">Copy Mermaid source</string>
+    <string name="diagram_source_copied">Mermaid source copied</string>
+    <string name="diagram_asking">This picture leaves your tablet: it is sent to Anthropic\'s Claude API, which turns it into a sequence diagram. Your sketch stays as it is.</string>
+    <string name="diagram_send">Send picture</string>
+    <string name="diagram_working">Claude is reading the sketch. This can take a minute…</string>
+    <string name="diagram_ready">Insert this diagram beside your sketch?</string>
+    <string name="diagram_insert">Insert</string>
+    <string name="diagram_retry">Send again</string>
+    <string name="diagram_cancel">Cancel</string>
     <string name="receive_pdfs">Receive PDFs from a computer</string>
     <string name="receive_pdfs_how">Connect the tablet over USB and run this on the computer (needs adb):</string>
     <string name="receive_pdfs_after">A new file name becomes a notebook that follows the file. Sending it again updates it and keeps your notes. Add &amp;page=3 to the address to open page 3.</string>

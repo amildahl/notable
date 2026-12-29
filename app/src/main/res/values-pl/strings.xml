@@ -103,6 +103,22 @@
     <string name="copy_link">Kopiuj link</string>
     <string name="link_format">Format kopiowanego linku</string>
     <string name="add_page">Dodaj stronę</string>
+    <string name="sketch_to_mermaid">Porządkuj szkice diagramów sekwencji z pomocą Claude</string>
+    <string name="sketch_to_mermaid_how">Zaznacz szkic i wybierz „Uporządkuj”, aby dostać obok niego narysowany diagram. Obraz zaznaczenia opuszcza wtedy tablet: jest wysyłany przez internet do Claude API firmy Anthropic, z twoim kluczem API i na twój koszt, za każdym razem po potwierdzeniu. Nic innego nie jest wysyłane.</string>
+    <string name="claude_api_key">Klucz Claude API</string>
+    <string name="claude_api_key_stored">Klucz Claude API: zapisany na tym tablecie w postaci zaszyfrowanej</string>
+    <string name="claude_api_key_store">Zapisz klucz</string>
+    <string name="claude_api_key_remove">Usuń klucz</string>
+    <string name="diagram_clean_up">Uporządkuj</string>
+    <string name="diagram_copy_source">Kopiuj źródło Mermaid</string>
+    <string name="diagram_source_copied">Skopiowano źródło Mermaid</string>
+    <string name="diagram_asking">Ten obraz opuści twój tablet: zostanie wysłany do Claude API firmy Anthropic, które zamieni go w diagram sekwencji. Szkic pozostanie bez zmian.</string>
+    <string name="diagram_send">Wyślij obraz</string>
+    <string name="diagram_working">Claude odczytuje szkic. To może potrwać minutę…</string>
+    <string name="diagram_ready">Wstawić ten diagram obok szkicu?</string>
+    <string name="diagram_insert">Wstaw</string>
+    <string name="diagram_retry">Wyślij ponownie</string>
+    <string name="diagram_cancel">Anuluj</string>
     <string name="receive_pdfs">Odbieraj pliki PDF z komputera</string>
     <string name="receive_pdfs_how">Podłącz tablet przez USB i uruchom to na komputerze (wymaga adb):</string>
     <string name="receive_pdfs_after">Nowa nazwa pliku staje się notatnikiem, który śledzi plik. Ponowne wysłanie aktualizuje go i zachowuje notatki. Dodaj &amp;page=3 do adresu, aby otworzyć stronę 3.</string>

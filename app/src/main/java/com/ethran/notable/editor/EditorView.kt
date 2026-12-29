@@ -12,6 +12,8 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.ethran.notable.data.datastore.AppSettings
 import com.ethran.notable.data.datastore.GlobalAppSettings
+import com.ethran.notable.diagram.DiagramButton
+import com.ethran.notable.diagram.DiagramDialogs
 import com.ethran.notable.editor.canvas.CanvasEventBus
 import com.ethran.notable.editor.state.ClipboardStore
 import com.ethran.notable.editor.ui.EditorSurface
@@ -214,7 +216,8 @@ fun EditorView(
                 history = history,
                 selection = editorControlTower.selection,
             )
-            SelectedBitmap(editorControlTower.selection)
+            SelectedBitmap(editorControlTower.selection) { DiagramButton(editorControlTower.selection, it) }
+            DiagramDialogs(editorControlTower.selection)
             PositionedToolbar(viewModel = viewModel)
             when (GlobalAppSettings.current.scrollIndicatorStyle) {
                 AppSettings.ScrollIndicatorStyle.Strip -> ScrollIndicators(

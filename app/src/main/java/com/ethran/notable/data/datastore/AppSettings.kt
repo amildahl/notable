@@ -118,6 +118,8 @@ data class AppSettings(
     val receivePdfs: Boolean = false,
     // Experimental, Android 13+: also receive over Notable's own Wi-Fi Direct network.
     val receiveOverDirect: Boolean = false,
+    // Sends the picture of a selection to the Claude API when asked to, with the user's own key (see ClaudeKey).
+    val sketchToMermaid: Boolean = false,
     val reopenLastNoteOnLaunch: Boolean = false,
     val lastOpenedPageId: String? = null,
 

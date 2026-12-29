@@ -59,6 +59,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.ethran.notable.BuildConfig
 import com.ethran.notable.R
 import com.ethran.notable.data.datastore.AppSettings
+import com.ethran.notable.diagram.DiagramSettings
 import com.ethran.notable.navigation.NavigationDestination
 import com.ethran.notable.ui.LocalSnackContext
 import com.ethran.notable.ui.SnackConf
@@ -188,6 +189,7 @@ fun SettingsContent(
                     0 -> Column {
                         GeneralSettings(settings, onUpdateSettings)
                         PdfReceiverSettings(settings, onUpdateSettings, receiver, receiverCallbacks)
+                        DiagramSettings(settings, onUpdateSettings)
                     }
                     1 -> GesturesSettings(
                         settings, onUpdateSettings, listOfGestures, availableGestures

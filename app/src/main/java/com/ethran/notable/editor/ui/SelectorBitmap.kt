@@ -51,9 +51,9 @@ val strokeStyle = Stroke(
     pathEffect = PathEffect.dashPathEffect(floatArrayOf(10f, 10f), 0f)
 )
 
-/** The open selection, if any, over its page, with its buttons. */
+/** The open selection, if any, over its page, with its buttons. [extraButton] comes after them, with the size it gets. */
 @Composable
-fun SelectedBitmap(controller: SelectionController) {
+fun SelectedBitmap(controller: SelectionController, extraButton: @Composable (Modifier) -> Unit = {}) {
     val selection = controller.state.selection ?: return
     val page = controller.page
     // Read whenever the view moves: the selection lies on the page, and scrolls and zooms with it.
@@ -70,7 +70,12 @@ fun SelectedBitmap(controller: SelectionController) {
             picture = selection.picture.asImageBitmap(),
             onAction = controller::onAction,
         )
-        SelectionButtons(box = box, isResizable = selection.isResizable, onAction = controller::onAction)
+        SelectionButtons(
+            box = box,
+            isResizable = selection.isResizable,
+            onAction = controller::onAction,
+            extraButton = extraButton,
+        )
     }
 }
 
@@ -120,7 +125,12 @@ private fun SelectionBox(
 
 /** The buttons over the selection shown in [box] (screen pixels). */
 @Composable
-private fun SelectionButtons(box: IntRect, isResizable: Boolean, onAction: (SelectionAction) -> Unit) {
+private fun SelectionButtons(
+    box: IntRect,
+    isResizable: Boolean,
+    onAction: (SelectionAction) -> Unit,
+    extraButton: @Composable (Modifier) -> Unit,
+) {
     val buttonCount = if (isResizable) 7 else 5
     val toolbarPadding = 4
 
@@ -178,5 +188,6 @@ private fun SelectionButtons(box: IntRect, isResizable: Boolean, onAction: (Sele
             onSelect = { onAction(SelectionAction.Duplicate) },
             modifier = size
         )
+        extraButton(size)
     }
 }
