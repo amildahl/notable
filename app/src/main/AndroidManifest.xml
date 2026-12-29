@@ -16,6 +16,11 @@
         android:usesPermissionFlags="neverForLocation"
         tools:targetApi="33"/>
 
+    <!-- The handwriting recognition service in the firmware of BOOX tablets. -->
+    <queries>
+        <package android:name="com.onyx.android.ksync"/>
+    </queries>
+
     <application
         android:name=".NotableApp"
         android:allowBackup="true"

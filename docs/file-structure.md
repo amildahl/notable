@@ -67,6 +67,12 @@ com.ethran.notable/
 
 - navigation/ — App-wide routing: NotableNavHost, NotableNavigator, NavigationDestination; `notable://` links (DeepLink.kt format, DeepLinkResolver finds or imports the target, DeepLinkHandler opens it); NavRequests (where to go next).
 
+- recognition/ — Handwriting recognition, off by default and only where the firmware has it
+    - HandwritingRecognizer.kt — The interface to an engine, and which one is used.
+    - OnyxRecognizer.kt — The engine in the BOOX firmware, reached over AIDL (`aidl/`, `com.onyx.android.sdk.hwr.service`); RecognizerInput.kt writes what it reads, InkChunks.kt cuts tall pages for it.
+    - PageTextUpdater.kt — Reads changed pages once writing has stopped, into `personal.db`. The ink is never changed.
+    - PageSearch.kt, SearchView.kt, RecognitionSettings.kt, RecognitionViewModel.kt — Searching that text, and the settings.
+
 - receiver/ — PDF receiver: a computer pushes PDFs over HTTP (PdfReceiver, ReceiverRoutes), via USB or Notable's Wi-Fi Direct network (DirectGroup, GroupKeeper; experimental).
 
 - ui/ — General application UI (Compose-based)

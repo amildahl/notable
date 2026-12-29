@@ -56,6 +56,8 @@ import com.ethran.notable.editor.EditorDestination
 import com.ethran.notable.editor.ui.Topbar
 import com.ethran.notable.navigation.NavigationDestination
 import com.ethran.notable.receiver.DirectGroup
+import com.ethran.notable.recognition.RecognitionViewModel
+import com.ethran.notable.recognition.SearchDestination
 import com.ethran.notable.sync.SyncBadge
 import com.ethran.notable.ui.LocalSnackContext
 import com.ethran.notable.ui.SnackConf
@@ -77,6 +79,7 @@ import compose.icons.feathericons.Cast
 import compose.icons.feathericons.FilePlus
 import compose.icons.feathericons.Folder
 import compose.icons.feathericons.FolderPlus
+import compose.icons.feathericons.Search
 import compose.icons.feathericons.Settings
 import compose.icons.feathericons.Upload
 import io.shipbook.shipbooksdk.ShipBook
@@ -97,7 +100,8 @@ private val log = ShipBook.getLogger("HomeView")
 fun Library(
     navController: NavController,
     folderId: String? = null,
-    viewModel: LibraryViewModel = hiltViewModel()
+    viewModel: LibraryViewModel = hiltViewModel(),
+    recognition: RecognitionViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
@@ -136,6 +140,8 @@ fun Library(
         // For those who have used Wi-Fi Direct: its network uses battery while it is up.
         directOn = settings.receiveOverDirect.takeIf { settings.receivePdfs && directUsed && DirectGroup.isSupported },
         onToggleDirect = direct.toggle,
+        onSearch = { navController.navigate(SearchDestination.route) }
+            .takeIf { settings.recognizeHandwriting && recognition.isAvailable },
     )
 }
 
@@ -155,12 +161,20 @@ fun LibraryContent(
     onImportXopp: (Uri) -> Unit,
     directOn: Boolean? = null,
     onToggleDirect: (Boolean) -> Unit = {},
+    onSearch: (() -> Unit)? = null,
 ) {
     Column(Modifier.fillMaxSize()) {
         Topbar {
             Row(Modifier.fillMaxWidth()) {
                 Spacer(modifier = Modifier.weight(1f))
                 if (directOn != null) DirectButton(directOn, onToggleDirect)
+                if (onSearch != null) Icon(
+                    imageVector = FeatherIcons.Search,
+                    contentDescription = stringResource(R.string.search_handwriting),
+                    modifier = Modifier
+                        .padding(8.dp)
+                        .noRippleClickable(onClick = onSearch)
+                )
                 BadgedBox(
                     badge = {
                         if (!uiState.isLatestVersion) Badge(

@@ -73,6 +73,9 @@ interface PageTextDao {
 
     @Query("DELETE FROM page_text WHERE pageId = :pageId")
     suspend fun deletePage(pageId: String)
+
+    @Query("DELETE FROM page_text")
+    suspend fun clear()
 }
 
 @Dao
