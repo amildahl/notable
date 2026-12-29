@@ -3,6 +3,7 @@ package com.ethran.notable
 import android.app.Application
 import android.util.Log
 import androidx.lifecycle.ProcessLifecycleOwner
+import com.ethran.notable.data.personal.PersonalData
 import com.ethran.notable.receiver.PdfReceiver
 import com.onyx.android.sdk.base.utils.ResManager
 import com.onyx.android.sdk.rx.RxManager
@@ -23,6 +24,9 @@ class NotableApp : Application() {
     @Inject
     lateinit var pdfReceiver: PdfReceiver
 
+    @Inject
+    lateinit var personalData: PersonalData
+
     override fun onCreate() {
         Log.i("NotableApp", "onCreate START")
         super.onCreate()
@@ -39,6 +43,7 @@ class NotableApp : Application() {
         ResManager.init(this)
         checkHiddenApiBypass()
         ProcessLifecycleOwner.get().lifecycle.addObserver(pdfReceiver)
+        ProcessLifecycleOwner.get().lifecycle.addObserver(personalData)
         Log.i("NotableApp", "onCreate FINISH")
     }
 

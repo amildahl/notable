@@ -9,6 +9,7 @@ import com.ethran.notable.data.db.MAX_PRESSURE_NORMALIZED
 import com.ethran.notable.data.db.Stroke
 import com.ethran.notable.data.db.StrokePoint
 import com.ethran.notable.data.db.toStrokePoints
+import com.ethran.notable.data.personal.ContentCopies
 import com.ethran.notable.data.model.SimplePointF
 import com.ethran.notable.editor.PageView
 import com.ethran.notable.editor.drawing.inkBounds
@@ -219,6 +220,7 @@ private fun handleTrim(page: PageView, history: History, lasso: List<SimplePoint
     if (lasso.size < 3) return null
     val trimmed = mutableListOf<Stroke>()
     val pieces = mutableListOf<Stroke>()
+    val pieceIds = mutableListOf<Pair<String, String>>()
     val index = Lasso(lasso)
 
     for (stroke in page.strokes) {
@@ -239,10 +241,12 @@ private fun handleTrim(page: PageView, history: History, lasso: List<SimplePoint
             val to = if (span.to < total) span.to - capInset else span.to
             if (to <= from) continue
             pieces += strokePiece(stroke, stroke.points.slicePath(from, to, cumulative))
+            pieceIds += stroke.id to pieces.last().id
         }
     }
     if (trimmed.isEmpty()) return null
 
+    ContentCopies.report(page.currentPageId, pieceIds, ContentCopies.Kind.PIECE)
     page.replaceStrokes(trimmed.map { it.id }, pieces)
     history.addOperationsToHistory(
         page.currentPageId, listOf(Operation.ReplaceStrokes(pieces.map { it.id }, trimmed))

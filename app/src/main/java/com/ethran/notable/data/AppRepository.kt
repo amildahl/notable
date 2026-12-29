@@ -3,6 +3,7 @@ package com.ethran.notable.data
 import com.ethran.notable.data.datastore.GlobalAppSettings
 import androidx.room.withTransaction
 import com.ethran.notable.data.db.AppDatabase
+import com.ethran.notable.data.personal.ContentCopies
 import com.ethran.notable.data.db.BookRepository
 import com.ethran.notable.data.db.FolderRepository
 import com.ethran.notable.data.db.Image
@@ -203,12 +204,16 @@ class AppRepository @Inject constructor(
                 createdAt = now, updatedAt = now,
             )
         )
-        strokeRepository.create(source.strokes.map {
+        val strokes = source.strokes.map {
             it.copy(id = UUID.randomUUID().toString(), pageId = id, createdAt = now, updatedAt = now)
-        })
-        imageRepository.create(source.images.map {
+        }
+        val images = source.images.map {
             it.copy(id = UUID.randomUUID().toString(), pageId = id, createdAt = now, updatedAt = now)
-        })
+        }
+        strokeRepository.create(strokes)
+        imageRepository.create(images)
+        val oldIds = source.strokes.map { it.id } + source.images.map { it.id }
+        ContentCopies.report(id, oldIds.zip(strokes.map { it.id } + images.map { it.id }), ContentCopies.Kind.COPY)
         return id
     }
 
