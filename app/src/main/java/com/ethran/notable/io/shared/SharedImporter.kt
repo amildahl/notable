@@ -49,10 +49,14 @@ class SharedImporter @Inject constructor(
             when (content) {
                 is SharedContent.Pdf -> importPdf(content.uri, folder)
                 is SharedContent.Link -> importPage(content.url, folder)
+                is SharedContent.ShownPage ->
+                    importArticle(readArticle(Jsoup.parse(content.html, content.url), content.url, isShown = true), folder)
+
                 SharedContent.Text -> Target.Failed("There is no web link in the shared text")
             }
         } catch (e: UnreadablePageException) {
-            Target.Failed(e.message.orEmpty())
+            if (e.mayBeShown && content is SharedContent.Link) Target.WebPage(content.url, e.message.orEmpty())
+            else Target.Failed(e.message.orEmpty())
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
@@ -85,7 +89,10 @@ class SharedImporter @Inject constructor(
             return Target.Failed("This link is no web page or PDF, but ${page.mimeType}")
         }
         if (file.length() > MAX_HTML_BYTES) return Target.Failed("This page is too large to import")
-        val article = readArticle(Jsoup.parse(file, page.charset, page.url), requestedUrl = url)
+        return importArticle(readArticle(Jsoup.parse(file, page.charset, page.url), requestedUrl = url), folder)
+    }
+
+    private suspend fun importArticle(article: WebArticle, folder: File): Target {
         val pdf = File(folder, "${sanitizeFileName(article.title)}.pdf")
         writeArticlePdf(article, downloadImages(article, folder), pdf)
         return importPdf(pdf, article.title)

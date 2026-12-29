@@ -93,6 +93,12 @@
     <string name="add_page">Add Page</string>
     <string name="shared_import_label">New notebook in Notable</string>
     <string name="shared_importing">Importing what was shared…</string>
+    <string name="web_page_import">Import this page</string>
+    <string name="web_page_close">Close</string>
+    <string name="web_page_forget">Forget sign-ins</string>
+    <string name="web_page_hint">Sign in or open the article here, then tap “Import this page”</string>
+    <string name="web_page_covered">Something lies over the page, such as a cookie notice or a login. Close it, then import</string>
+    <string name="web_page_unavailable">This device has no working WebView, so the page can’t be shown</string>
     <string name="receive_pdfs">Receive PDFs from a computer</string>
     <string name="receive_pdfs_how">Connect the tablet over USB and run this on the computer (needs adb):</string>
     <string name="receive_pdfs_after">A new file name becomes a notebook that follows the file. Sending it again updates it and keeps your notes. Add &amp;page=3 to the address to open page 3.</string>

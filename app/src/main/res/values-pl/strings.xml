@@ -105,6 +105,12 @@
     <string name="add_page">Dodaj stronę</string>
     <string name="shared_import_label">Nowy zeszyt w Notable</string>
     <string name="shared_importing">Importowanie udostępnionej treści…</string>
+    <string name="web_page_import">Importuj tę stronę</string>
+    <string name="web_page_close">Zamknij</string>
+    <string name="web_page_forget">Wyloguj ze stron</string>
+    <string name="web_page_hint">Zaloguj się lub otwórz tu artykuł, a potem wybierz „Importuj tę stronę”</string>
+    <string name="web_page_covered">Coś zasłania stronę, np. informacja o ciasteczkach lub logowanie. Zamknij to i zaimportuj ponownie</string>
+    <string name="web_page_unavailable">Na tym urządzeniu nie działa WebView, więc nie można pokazać strony</string>
     <string name="receive_pdfs">Odbieraj pliki PDF z komputera</string>
     <string name="receive_pdfs_how">Podłącz tablet przez USB i uruchom to na komputerze (wymaga adb):</string>
     <string name="receive_pdfs_after">Nowa nazwa pliku staje się notatnikiem, który śledzi plik. Ponowne wysłanie aktualizuje go i zachowuje notatki. Dodaj &amp;page=3 do adresu, aby otworzyć stronę 3.</string>

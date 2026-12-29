@@ -8,8 +8,11 @@ import org.jsoup.safety.Safelist
 import java.io.IOException
 import java.net.URI
 
-/** A web page that no notebook can be made of; [message] is for the user. */
-class UnreadablePageException(message: String) : IOException(message)
+/**
+ * A web page that no notebook can be made of; [message] is for the user. [mayBeShown] if the user might get to read it in
+ * a browser, by signing in or because that runs its scripts.
+ */
+class UnreadablePageException(message: String, val mayBeShown: Boolean = false) : IOException(message)
 
 /** The readable part of a web page. [body] has plain HTML only; the `src` of its images is a full address. */
 class WebArticle(val title: String, val byline: String?, val url: String, val body: Element)
@@ -33,13 +36,13 @@ private val KEPT_HTML: Safelist = Safelist.relaxed().addTags("figure", "figcapti
  * The article in [page], which was asked for at [requestedUrl]. Changes [page], whose base address is where it came from.
  *
  * Throws [UnreadablePageException] if there is none, or it is not for everyone: a page that says it is for subscribers
- * is left alone even if its text could be read.
+ * is left alone even if its text could be read, unless [page] is what the site [isShown] to the user, signed in or not.
  */
-fun readArticle(page: Document, requestedUrl: String): WebArticle {
+fun readArticle(page: Document, requestedUrl: String, isShown: Boolean = false): WebArticle {
     val url = page.baseUri()
-    if (isLogin(url) && !isLogin(requestedUrl)) throw UnreadablePageException(NEEDS_LOGIN)
-    if (page.select("script[type=application/ld+json]").any { NOT_FREE.containsMatchIn(it.data()) }) {
-        throw UnreadablePageException(FOR_SUBSCRIBERS)
+    if (isLogin(url) && !isLogin(requestedUrl)) throw UnreadablePageException(NEEDS_LOGIN, mayBeShown = true)
+    if (!isShown && page.select("script[type=application/ld+json]").any { NOT_FREE.containsMatchIn(it.data()) }) {
+        throw UnreadablePageException(FOR_SUBSCRIBERS, mayBeShown = true)
     }
     showLazyImages(page)
     val asksForPassword = page.selectFirst("input[type=password]") != null
@@ -47,7 +50,7 @@ fun readArticle(page: Document, requestedUrl: String): WebArticle {
     val article = Readability4J(url, page).parse()
     val body = Jsoup.parseBodyFragment(Jsoup.clean(article.content.orEmpty(), url, KEPT_HTML), url).body()
     if (body.text().length < MIN_TEXT_LENGTH) {
-        throw UnreadablePageException(if (asksForPassword) NEEDS_LOGIN else NO_ARTICLE)
+        throw UnreadablePageException(if (asksForPassword) NEEDS_LOGIN else NO_ARTICLE, mayBeShown = true)
     }
     // There is nothing to follow a link with on the page.
     body.select("a").unwrap()

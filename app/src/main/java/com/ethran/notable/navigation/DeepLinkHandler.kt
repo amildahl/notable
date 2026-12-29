@@ -66,6 +66,7 @@ fun DeepLinkHandler(
             is Target.Pages -> navigator.goToPages(target.bookId)
             is Target.AskToImport -> askToImport = target
             is Target.Failed -> snack(target.message)
+            is Target.WebPage -> navigator.goToWebPage(target.url, target.reason)
         }
     }
 

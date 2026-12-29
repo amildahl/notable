@@ -1,8 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?><!--
    Backup on Android 11 and older. Everything is backed up except the PDF receiver's secrets
-   (token, Wi-Fi Direct name and password; ReceiverSecrets): a restored Notable starts with new ones.
+   (token, Wi-Fi Direct name and password; ReceiverSecrets), for which a restored Notable starts with
+   new ones, and the sign-ins to web sites that the WebView keeps.
    See https://developer.android.com/guide/topics/data/autobackup
 -->
 <full-backup-content>
     <exclude domain="sharedpref" path="pdf_receiver.xml" />
+    <exclude domain="root" path="app_webview" />
 </full-backup-content>

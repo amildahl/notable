@@ -9,6 +9,9 @@ sealed interface SharedContent {
     data class Pdf(val uri: Uri) : SharedContent
     data class Link(val url: String) : SharedContent
 
+    /** A page that the user opened in Notable, as [html] of what it shows. */
+    class ShownPage(val url: String, val html: String) : SharedContent
+
     /** Text without a link, which nothing is made of. */
     data object Text : SharedContent
 }

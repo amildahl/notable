@@ -32,6 +32,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -64,6 +65,7 @@ class SharedImporterTest {
             target.outputStream().use { val _ = image.compress(Bitmap.CompressFormat.PNG, 100, it) }
             return WebSource.Download(url, "image/png", null)
         }
+        if ("members" in url) throw UnreadablePageException("It may need a login", mayBeShown = true)
         if ("gone" in url) throw UnreadablePageException("There is no page at this address")
         val text = "<p>${"Zażółć gęślą jaźń — “ink” on paper. ".repeat(60)}</p>"
         target.writeText(
@@ -147,6 +149,20 @@ class SharedImporterTest {
             Target.Failed("There is no page at this address"), importer.import(SharedContent.Link("https://a.org/gone"))
         )
         assertTrue(importer.import(SharedContent.Text) is Target.Failed)
+    }
+
+    @Test
+    fun aLinkThatNeedsALogin_isOfferedToTheUser_andImportedAsShown() = runBlocking {
+        val offered = importer.import(SharedContent.Link("https://a.org/members"))
+        assertEquals("https://a.org/members", (offered as Target.WebPage).url)
+        assertFalse("a private address in the log", "members" in "$offered")
+
+        val paid = """<script type="application/ld+json">{"isAccessibleForFree": false}</script>"""
+        val html = "<html><head><title>Ink</title>$paid</head><body><article>${"<p>Shown to members, a pen lays down ink.</p>".repeat(40)}</article></body></html>"
+        assertEquals("Ink", open(importer.import(SharedContent.ShownPage(offered.url, html))).title)
+
+        val empty = importer.import(SharedContent.ShownPage(offered.url, "<html><body>Sign in</body></html>"))
+        assertTrue("the page is open already: $empty", empty is Target.Failed)
     }
 
     @Test

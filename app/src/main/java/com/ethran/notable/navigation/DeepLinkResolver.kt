@@ -42,6 +42,9 @@ class DeepLinkResolver @Inject constructor(
         /** No notebook links this PDF yet; importing it needs the user's consent. */
         data class AskToImport(val link: DeepLink.Pdf, val isReceived: Boolean) : Target
         data class Failed(val message: String) : Target
+
+        /** A web page that only the user can open, for [reason]. No data class: an address can be private, and targets are logged. */
+        class WebPage(val url: String, val reason: String) : Target
     }
 
     /**

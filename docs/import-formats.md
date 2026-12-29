@@ -64,9 +64,16 @@ Currently supported formats
     - The page is downloaded without cookies. A PDF is imported as such; of a web page, Readability4J finds the
       article (WebArticle.kt), and MuPDF lays it out as a PDF with a wide right margin for notes (ArticlePdf.kt),
       which is then imported as above
-    - Refused, with the reason: a page that needs a login, has no article, or says in its metadata that it is
-      not free to read (`isAccessibleForFree`), even if the text could be had. Pages that are built by
-      JavaScript mostly have no article
+    - Not imported so: a page that needs a login, has no article (mostly as JavaScript builds it), or says in its
+      metadata that it is not free to read (`isAccessibleForFree`), even if the text could be had. It opens in a
+      WebView in the app instead (WebPageView.kt), with the reason. There its scripts run, the user can sign in with
+      their own account, and "Import this page" makes the notebook
+    - From that view only what can be seen is taken (assets/shared/shown-page.js): no text that is hidden, blurred,
+      cut off, or out of reach as the page can't be scrolled, and nothing while something lies over the page. Sites
+      often send the part for subscribers along and hide it. Images that need the sign-in are left out
+    - The WebView keeps sign-ins until "Forget sign-ins". They are in no backup, and what pages write to the
+      console is kept out of the log, which bug reports include. Google lets nobody sign in inside an app's WebView
+    - Readability4J can drop short parts that are mostly links, such as entries of a list
     - MuPDF embeds its whole font for Chinese, Japanese and Korean if the article has any such character, which
       makes the file 20 MB
 

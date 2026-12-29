@@ -39,7 +39,7 @@ class HttpWebSource @Inject constructor() : WebSource {
                 when (response.code) {
                     in 200..299 -> Unit
                     401, 402, 403, 407 ->
-                        throw UnreadablePageException("The site doesn't let Notable read this page. It may need a login")
+                        throw UnreadablePageException("The site doesn't let Notable read this page. It may need a login", mayBeShown = true)
                     404, 410 -> throw UnreadablePageException("There is no page at this address")
                     else -> throw UnreadablePageException("The site answered with error ${response.code}")
                 }
