@@ -119,6 +119,16 @@ Default gestures in the editor. Most can be changed in **Settings → Gestures**
 * **Drag:** move the selection.
 * **Double tap:** copy the selected writing.
 
+#### ↕️ Insert or close up space
+1. With the select tool, draw a line across the page with the pen, from one edge of the screen to the other.
+2. Drag with one finger. When you lift it, the writing and images below the line move with it:
+   * **Down** makes space.
+   * **Up** closes a gap, as far as the content above the line.
+   * **Sideways** moves them left or right, if the drag is clearly sideways.
+3. Drag again to adjust, or tap to finish. Each drag is one undo step.
+
+A second line across the page, drawn before any drag, selects the writing between the two lines.
+
 ---
 
 ## System Requirements and Permissions

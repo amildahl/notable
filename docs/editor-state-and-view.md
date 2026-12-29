@@ -62,8 +62,11 @@ One-finger scrolling and two-finger gestures hold the pen off through the
 final post. Each gesture has a token so settling one cannot re-enable ink
 during another. Tapping a scroll strip moves the page in one step
 (`requestScroll`) without holding the pen off. Over an open page cut, a
-one-finger drag doesn't scroll: when the finger lifts, the ink below the cut
-moves down by the whole drag (`insertSpace`).
+one-finger drag doesn't scroll: when the finger lifts, the strokes and images
+below the cut move by the whole drag, as one undo step (`insertSpace`,
+[PageCut.kt](../app/src/main/java/com/ethran/notable/editor/utils/PageCut.kt)).
+They go up only as far as what is above lets them. The cut stays open for the
+next drag. A tap closes it.
 
 ## Drawing and closing the editor
 
