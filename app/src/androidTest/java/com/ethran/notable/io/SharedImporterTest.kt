@@ -2,11 +2,16 @@ package com.ethran.notable.io
 
 import android.content.Context
 import android.content.Intent
+import android.graphics.Bitmap
+import android.graphics.Color
 import android.graphics.pdf.PdfDocument
 import android.net.Uri
 import androidx.core.content.FileProvider
+import androidx.core.graphics.createBitmap
+import androidx.core.graphics.get
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.artifex.mupdf.fitz.Document
 import com.ethran.notable.data.db.BookRepository
 import com.ethran.notable.data.db.ImageRepository
 import com.ethran.notable.data.db.Notebook
@@ -15,6 +20,8 @@ import com.ethran.notable.data.db.StrokeRepository
 import com.ethran.notable.data.events.DefaultAppEventBus
 import com.ethran.notable.io.shared.SharedContent
 import com.ethran.notable.io.shared.SharedImporter
+import com.ethran.notable.io.shared.UnreadablePageException
+import com.ethran.notable.io.shared.WebSource
 import com.ethran.notable.io.shared.sharedIn
 import com.ethran.notable.navigation.DeepLinkResolver.Target
 import com.ethran.notable.testing.TestDatabaseFactory
@@ -47,8 +54,24 @@ class SharedImporterTest {
             StrokeRepository(db.strokeDao()), ImageRepository(db.ImageDao()), DefaultAppEventBus(), mockk(relaxed = true),
         ),
         repository,
+        { url, _, target -> download(url, target) },
         CoroutineScope(Dispatchers.IO),
     )
+
+    private fun download(url: String, target: File): WebSource.Download {
+        if (url.endsWith(".png")) {
+            val image = createBitmap(3000, 1500).apply { eraseColor(Color.RED) }
+            target.outputStream().use { val _ = image.compress(Bitmap.CompressFormat.PNG, 100, it) }
+            return WebSource.Download(url, "image/png", null)
+        }
+        if ("gone" in url) throw UnreadablePageException("There is no page at this address")
+        val text = "<p>${"Zażółć gęślą jaźń — “ink” on paper. ".repeat(60)}</p>"
+        target.writeText(
+            "<html><head><title>O piórach</title></head><body><article>$text<img src='/pen.png'><img src='/gone.jpg'>" +
+                    "${text.repeat(5)}</article></body></html>"
+        )
+        return WebSource.Download(url, "text/html", "UTF-8")
+    }
 
     @After
     fun tearDown() {
@@ -89,6 +112,41 @@ class SharedImporterTest {
         assertTrue(File(folder, "Zażółć report.pdf").delete())
         assertEquals("still there without the original", 3, getPdfPageCount(book.defaultBackground))
         assertEquals("nothing left behind", 0, File(context.cacheDir, "shared").list().orEmpty().size)
+    }
+
+    @Test
+    fun aSharedLink_becomesANotebookOfTheArticle_withRoomForNotes() = runBlocking {
+        val intent = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, "Look: https://a.org/pens")
+
+        val book = open(importer.import(sharedIn(intent)!!))
+
+        assertEquals("O piórach", book.title)
+        assertTrue("${book.pageIds.size} pages", book.pageIds.size in 3..20)
+        val document = Document.openDocument(book.defaultBackground)
+        try {
+            val pages = List(document.countPages()) { document.loadPage(it) }
+            val text = pages.joinToString(" ") { it.toStructuredText().asText() }.replace(Regex("\\s+"), " ")
+            assertEquals("all of the text", 360, text.windowed(4).count { it == "jaźń" })
+            assertTrue(text.take(100), text.startsWith("O piórach https://a.org/pens Zażółć gęślą jaźń — “ink”"))
+            assertTrue("only the used part of the fonts", File(book.defaultBackground).length() < 300_000)
+        } finally {
+            document.destroy()
+        }
+        val shown = List(book.pageIds.size) { renderPdfPageAndroid(File(book.defaultBackground), it, 595, 1.01f)!! }
+        val red = shown.sumOf { page -> (0 until page.height).count { y -> Color.red(page[200, y]) > 240 && Color.blue(page[200, y]) < 30 && Color.alpha(page[200, y]) == 255 } }
+        assertTrue("the image is as wide as the text, so half as high: $red", red in 170..210)
+        for (page in shown) {
+            val margin = (0 until page.height).count { y -> (440 until 595).any { x -> Color.alpha(page[x, y]) > 0 && page[x, y] != Color.WHITE } }
+            assertEquals("ink in the margin", 0, margin)
+        }
+    }
+
+    @Test
+    fun aRefusedLink_tellsWhy() = runBlocking {
+        assertEquals(
+            Target.Failed("There is no page at this address"), importer.import(SharedContent.Link("https://a.org/gone"))
+        )
+        assertTrue(importer.import(SharedContent.Text) is Target.Failed)
     }
 
     @Test

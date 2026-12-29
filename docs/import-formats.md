@@ -60,6 +60,15 @@ Currently supported formats
       a wide one. The PDF is drawn, and rendered, at the sheet's width. The notebook's
       `defaultSheet`, for pages added later, is the first page's sheet. A page whose size can't be
       read, and a PDF notebook imported before sheets, stays an infinite canvas.
+- Web link shared from another app (io/shared/)
+    - The page is downloaded without cookies. A PDF is imported as such; of a web page, Readability4J finds the
+      article (WebArticle.kt), and MuPDF lays it out as a PDF with a wide right margin for notes (ArticlePdf.kt),
+      which is then imported as above
+    - Refused, with the reason: a page that needs a login, has no article, or says in its metadata that it is
+      not free to read (`isAccessibleForFree`), even if the text could be had. Pages that are built by
+      JavaScript mostly have no article
+    - MuPDF embeds its whole font for Chinese, Japanese and Korean if the article has any such character, which
+      makes the file 20 MB
 
 ### Minimal interface for new importers
 - Detect the format in ImportEngine.import and add a `handleImport…` function that creates the
