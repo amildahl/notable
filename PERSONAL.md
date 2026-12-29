@@ -72,13 +72,15 @@ Sharing:
 
 Sketch to Mermaid (Settings → General; needs an API key from the Claude Console, billed to you):
 
-21. **Never tried with the real API**, as I had no key: only with canned answers. Sketch a sequence diagram, select it,
+21. **No real answer has been seen yet**, as there was no key: the API was reached, and refused a wrong one. Sketch a sequence diagram, select it,
     press the branch button, send it, and insert the result.
 22. Turn the network off and try; try a wrong key; cancel while it waits. Each time the page is as it was.
 23. Select the inserted diagram: the `<>` button copies its Mermaid source. The Obsidian note has it as a code block.
 
 ## Good to know
 
+- On an emulator, a slow pen stroke is cut off after a moment. Upstream `main` does the same there. It is the drawing
+  code for tablets other than BOOX, so expect no trouble on a BOOX, but look out for it in check 2.
 - Space: what is "below the line" is decided by the middle of a stroke or image, not by whether the line touches it. On a
   page with a fixed sheet, ink pushed down can go past the sheet's end. It is kept, and undo brings it back.
 - PDF annotations have one width each, so fountain and brush strokes get their average width. Images are left out, and
