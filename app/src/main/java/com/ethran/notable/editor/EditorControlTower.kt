@@ -7,7 +7,7 @@ import com.ethran.notable.editor.canvas.CanvasEventBus
 import com.ethran.notable.editor.state.ClipboardStore
 import com.ethran.notable.editor.state.History
 import com.ethran.notable.editor.state.Mode
-import com.ethran.notable.editor.state.Operation
+import com.ethran.notable.editor.utils.moveBelowPageCut
 import com.ethran.notable.editor.utils.refreshScreen
 import com.ethran.notable.editor.utils.selectContentInRectangle
 import com.ethran.notable.gestures.GestureActions
@@ -150,9 +150,6 @@ class EditorControlTower(
         addWork(settle)
     }
 
-    private fun isPageCutOpen(): Boolean =
-        viewModel.toolbarState.value.mode == Mode.Select && viewModel.selectionState.firstPageCut != null
-
     // An open page cut is moved by the fingers, not zoomed. A selection lies on its page and zooms with it.
     private fun isZoomAllowed(): Boolean = viewModel.selectionState.firstPageCut == null
 
@@ -212,14 +209,12 @@ class EditorControlTower(
                         samples += next.transform.let { if (isZoomAllowed()) it else it.copy(scaleFactor = 1f) }
                         i++
                     }
-                    // Over an open page cut the pans move the cut, not the view.
-                    if (movedOpenPageCut(command.pageId, samples)) samples.clear()
                     val settle = commands.getOrNull(i) as? ViewportCommand.Settle
                     if (settle?.token == command.token) {
                         renderSettle(settle, samples)
                         settled += settle.token
                         i++
-                    } else if (samples.isNotEmpty()) {
+                    } else {
                         page.previewTransform(command.pageId, samples)
                     }
                 }
@@ -232,19 +227,6 @@ class EditorControlTower(
             }
         }
         return settled
-    }
-
-    /**
-     * With a page cut open, moves it by [samples]' pans, which are then not the view's (zooming is
-     * not allowed over it). Returns whether it did. Dropped if queued on a page left: the cut
-     * belongs to that page.
-     */
-    private fun movedOpenPageCut(pageId: String, samples: List<ScreenTransform>): Boolean {
-        if (!isPageCutOpen()) return false
-        val pan = samples.fold(Offset.Zero) { sum, sample -> sum + sample.pan }
-        // No move (a pinch's samples, their zoom dropped) leaves the cut open, uncommitted.
-        if (pageId == page.currentPageId && pan != Offset.Zero) onOpenPageCut(pan / page.zoom)
-        return true
     }
 
     // Snapped only if it zoomed, and only while zooming is allowed.
@@ -325,20 +307,14 @@ class EditorControlTower(
         }
     }
 
-    private fun onOpenPageCut(offset: Offset) {
-        val cutLine = viewModel.selectionState.firstPageCut ?: return
-        val result = page.applyPageCutOffset(cutLine, offset) ?: return
+    override val isPageCutOpen: Boolean
+        get() = viewModel.toolbarState.value.mode == Mode.Select && viewModel.selectionState.firstPageCut != null
 
-        // commit to history
-        history.addOperationsToHistory(
-            page.currentPageId,
-            listOf(
-                Operation.DeleteStroke(result.movedStrokes.map { it.id }),
-                Operation.AddStroke(result.previousStrokes)
-            )
-        )
-
-        viewModel.selectionState.reset()
+    /** The cut stays open for the next drag. Turning the page closes it, so it is always the shown page's. */
+    override fun insertSpace(drag: Offset) {
+        val undo = moveBelowPageCut(page, viewModel.selectionState, drag / page.zoom) ?: return
+        history.addOperationsToHistory(page.currentPageId, undo)
+        scope.launch { CanvasEventBus.refreshUi.emit(Unit) }
     }
 
     override val isPageReady: Boolean
@@ -357,6 +333,10 @@ class EditorControlTower(
     }
 
     @IgnorableReturnValue
-    override fun dropSelection(): Boolean = selection.drop()
+    override fun dropSelection(): Boolean {
+        val closedCut = viewModel.selectionState.closePageCuts()
+        if (closedCut) scope.launch { CanvasEventBus.refreshUi.emit(Unit) } // the line goes from the screen
+        return selection.drop() || closedCut
+    }
 
 }

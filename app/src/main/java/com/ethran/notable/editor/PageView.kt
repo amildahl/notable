@@ -24,7 +24,6 @@ import com.ethran.notable.data.model.SheetSize
 import com.ethran.notable.data.db.Image
 import com.ethran.notable.data.db.Stroke
 import com.ethran.notable.data.model.FitMode
-import com.ethran.notable.data.model.SimplePointF
 import com.ethran.notable.editor.canvas.CanvasEventBus
 import com.ethran.notable.editor.canvas.CanvasEventBus.drawingInProgress
 import com.ethran.notable.editor.canvas.CanvasEventBus.waitForDrawing
@@ -34,10 +33,7 @@ import com.ethran.notable.editor.drawing.backgroundRenderWidth
 import com.ethran.notable.editor.drawing.drawStrips
 import com.ethran.notable.editor.drawing.stripsAround
 import com.ethran.notable.editor.drawing.drawOnCanvasFromPage
-import com.ethran.notable.editor.drawing.inkBounds
-import com.ethran.notable.editor.utils.divideStrokesFromCut
 import com.ethran.notable.editor.utils.minus
-import com.ethran.notable.editor.utils.offsetStroke
 import com.ethran.notable.ui.SnackConf
 import com.ethran.notable.ui.SnackState
 import com.ethran.notable.utils.AppResult
@@ -76,11 +72,6 @@ private const val FRAMED_SLACK_PX = 0.5f
 
 /** What the toolbar shows of a [PageView]: the shown page's [sheet], the [fit] in force, and whether the view [isOffFit]. */
 data class ViewFit(val sheet: SheetSize?, val fit: FitMode, val isOffFit: Boolean)
-
-data class PageCutMoveResult(
-    val previousStrokes: List<Stroke>,
-    val movedStrokes: List<Stroke>,
-)
 
 /**
  * Manages the state and rendering of a single page within the editor.
@@ -603,24 +594,6 @@ class PageView(
     fun addStrokes(strokesToAdd: List<Stroke>) {
         pageDataManager.addStrokes(currentPageId, strokesToAdd)
         updateContentHeight()
-    }
-
-    fun applyPageCutOffset(cutLine: List<SimplePointF>, offset: Offset): PageCutMoveResult? {
-        if (offset.x < 0 || offset.y < 0) return null
-
-        val (_, previousStrokes) = divideStrokesFromCut(strokes, cutLine)
-        if (previousStrokes.isEmpty()) return null
-
-        val movedStrokes = previousStrokes.map { offsetStroke(it, offset) }
-
-        removeStrokes(strokeIds = previousStrokes.map { it.id })
-        addStrokes(movedStrokes)
-        drawAreaPageCoordinates(inkBounds(previousStrokes + movedStrokes))
-
-        return PageCutMoveResult(
-            previousStrokes = previousStrokes,
-            movedStrokes = movedStrokes,
-        )
     }
 
     // Completely updates strokes

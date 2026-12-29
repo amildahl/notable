@@ -123,10 +123,18 @@ fun handleSelect(
 ) {
     val state = selection.state
 
-    val firstPointPosition =
-        if (points.first().x < 50) SelectPointPosition.LEFT else if (points.first().x > page.viewWidth - 50) SelectPointPosition.RIGHT else SelectPointPosition.CENTER
-    val lastPointPosition =
-        if (points.last().x < 50) SelectPointPosition.LEFT else if (points.last().x > page.viewWidth - 50) SelectPointPosition.RIGHT else SelectPointPosition.CENTER
+    // The sides of what the pen reaches: the view's, or a narrower sheet's.
+    val penArea = page.penArea
+    val penLeft = page.scroll.x + penArea.left / page.zoom
+    val penRight = page.scroll.x + penArea.right / page.zoom
+    val edge = 50 / page.zoom
+    fun positionOf(point: SimplePointF) = when {
+        point.x < penLeft + edge -> SelectPointPosition.LEFT
+        point.x > penRight - edge -> SelectPointPosition.RIGHT
+        else -> SelectPointPosition.CENTER
+    }
+    val firstPointPosition = positionOf(points.first())
+    val lastPointPosition = positionOf(points.last())
 
     if (firstPointPosition != SelectPointPosition.CENTER && lastPointPosition != SelectPointPosition.CENTER && firstPointPosition != lastPointPosition) {
         // Page cut situation
@@ -134,9 +142,11 @@ fun handleSelect(
             if (firstPointPosition === SelectPointPosition.LEFT) points else points.reversed()
         // lets make this end to end
         val completePoints =
-            listOf(SimplePointF(0f, correctedPoints.first().y)) + correctedPoints + listOf(
-                SimplePointF(page.viewWidth.toFloat(), correctedPoints.last().y)
+            listOf(SimplePointF(penLeft, correctedPoints.first().y)) + correctedPoints + listOf(
+                SimplePointF(penRight, correctedPoints.last().y)
             )
+        // Once a cut has been dragged it has done its work: the next line is a new one.
+        if (state.movedByPageCut != null) state.closePageCuts()
         if (state.firstPageCut == null) {
             // this is the first page cut
             state.firstPageCut = completePoints

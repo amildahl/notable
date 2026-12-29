@@ -5,6 +5,7 @@ import android.graphics.Rect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.unit.IntOffset
 import com.ethran.notable.data.db.Image
 import com.ethran.notable.data.db.Stroke
@@ -46,9 +47,14 @@ data class Selection(
  * writer of the editor's "selection active" flag, so the flag is never behind the selection.
  */
 class SelectionState(private val onActiveChanged: (Boolean) -> Unit = {}) {
-    // A page cut is a lasso line across the whole page, here in page coordinates. Panning moves what lies below the
-    // first one; a second one selects what lies between them.
+    // A page cut is a lasso line across the whole page, here in page coordinates. A finger's drag moves what lies
+    // below the first one; a second one selects what lies between them.
     var firstPageCut by mutableStateOf<List<SimplePointF>?>(null)
+
+    /** The ids of what a drag has moved below the open page cut; null before the first drag. */
+    var movedByPageCut: Set<String>? = null
+        private set
+
     var secondPageCut by mutableStateOf<List<SimplePointF>?>(null)
 
     var selection by mutableStateOf<Selection?>(null)
@@ -61,11 +67,26 @@ class SelectionState(private val onActiveChanged: (Boolean) -> Unit = {}) {
     // Keeps EPD animation mode on while a selection is open, so moving it stays on fast refresh.
     private var refreshHandle: EpdRefreshArbiter.Handle? = null
 
+    /** The open page cut follows what was below it, [movedIds], by [offset]. */
+    fun movePageCut(offset: Offset, movedIds: Set<String>) {
+        firstPageCut = firstPageCut?.map { SimplePointF(it.x, it.y + offset.y) }
+        movedByPageCut = movedIds
+    }
+
+    /** Closes the page cuts. Returns whether one was open. */
+    @IgnorableReturnValue
+    fun closePageCuts(): Boolean {
+        val wasOpen = firstPageCut != null
+        firstPageCut = null
+        secondPageCut = null
+        movedByPageCut = null
+        return wasOpen
+    }
+
     /** Opens [new] in place of the selection open now, if any. */
     fun open(new: Selection) {
         // A page cut left open would take the next drag, and drop the selection with it.
-        firstPageCut = null
-        secondPageCut = null
+        closePageCuts()
         liftedIds = (new.images.map { it.id } + new.strokes.map { it.id }).toSet()
         if (refreshHandle == null) refreshHandle = EpdRefreshArbiter.acquire("selection")
         show(new)
@@ -84,8 +105,7 @@ class SelectionState(private val onActiveChanged: (Boolean) -> Unit = {}) {
     /** Closes the selection and the page cuts. Saves nothing. */
     fun reset() {
         returnInk()
-        firstPageCut = null
-        secondPageCut = null
+        closePageCuts()
         show(null)
         refreshHandle?.release()
         refreshHandle = null

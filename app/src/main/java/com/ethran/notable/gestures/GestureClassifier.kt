@@ -15,6 +15,9 @@ enum class GestureMode(
     Selection,
     Scroll(movesPage = true),
 
+    /** One finger dragging over an open page cut: the space is inserted when it lifts. */
+    InsertSpace,
+
     /** Two fingers panning and pinch-zooming together — one continuous transform. */
     Transform(movesPage = true),
     Normal,
@@ -123,6 +126,11 @@ fun shouldEnterTransform(
     val pinching = pinchZoom && abs(tracker.pinchRatio()) > PINCH_ZOOM_THRESHOLD
     return panning || pinching
 }
+
+/** Over an open page cut a drag either way moves what is below it, and a short one does too. */
+fun shouldEnterInsertSpace(tracker: PointerTracker, mode: GestureMode, thresholds: GestureThresholds): Boolean =
+    mode == GestureMode.Normal && tracker.maxConcurrentPressed == 1 &&
+            tracker.singleFingerDrag().getDistance() > thresholds.tapMovementTolerancePx
 
 fun shouldEnterScroll(
     tracker: PointerTracker,
