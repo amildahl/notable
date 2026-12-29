@@ -33,7 +33,7 @@ class EditorControlTower(
     private val viewModel: EditorViewModel,
     clipboardStore: ClipboardStore,
 ) : GestureActions {
-    val selection = SelectionController(scope, page, history, viewModel, clipboardStore)
+    val selection = SelectionController(scope, page, history, viewModel, clipboardStore, ::scrollUnderSelection)
 
     // Held by every change of the viewport: scrolls, transforms, fit and reset.
     private val viewportMutex = Mutex()
@@ -117,6 +117,18 @@ class EditorControlTower(
         pendingWork += ViewportCommand.Sample(pageId, token, ScreenTransform(pan = delta))
         pendingWork += ViewportCommand.Settle(pageId, token, snapPivotPx = null)
         workAdded.trySend(Unit)
+    }
+
+    /**
+     * Scrolls the page by [pan] screen pixels under a selection being dragged. Returns how far its content moved,
+     * less at the page's edge. The caller goes on in the same main-thread step that moved it.
+     */
+    private suspend fun scrollUnderSelection(pan: Offset): Offset = viewportMutex.withLock {
+        page.waitForDrawingWithSnack()
+        val before = page.viewport.value
+        viewModel.onViewportMoved()
+        page.previewTransform(page.currentPageId, listOf(ScreenTransform(pan = pan)))
+        (before.scroll - page.viewport.value.scroll) * before.zoom
     }
 
     private fun addWork(command: ViewportCommand) {

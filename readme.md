@@ -116,7 +116,7 @@ Default gestures in the editor. Most can be changed in **Settings → Gestures**
 > ⚠️ **Caveat:** on Onyx devices, a three-finger swipe is also the system's screenshot gesture, which can steal the touch before Notable sees it. Enabling **"Block system gestures while in Notable"** in Gesture settings fixes this, but as a side effect, edge-navigation swipes (e.g. back/recent-apps) stop working while the app is open.
 
 #### 🔲 Selection
-* **Drag:** move the selection.
+* **Drag:** move the selection. Near the top or bottom edge of the screen the page scrolls along.
 * **Double tap:** copy the selected writing.
 
 #### ↕️ Insert or close up space
@@ -159,7 +159,6 @@ This is a rough, unordered list of ideas and in-progress work, not a committed s
 - Better selection tools:
   - Stroke editing (color, size, etc.)
   - Rotate and flip selection
-  - Auto‑scroll when dragging a selection near screen edges
   - Easier selection movement, including dragging while scrolling
 - PDF improvements:
   - Allow saving annotations back to the original PDF

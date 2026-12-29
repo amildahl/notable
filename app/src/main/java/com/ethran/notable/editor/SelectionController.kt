@@ -39,10 +39,14 @@ private const val DUPLICATE_SHIFT = 50
 
 /** What the user does to the open selection, on its picture or with its buttons. */
 sealed interface SelectionAction {
-    data object StartDrag : SelectionAction
+    /** A drag begins with the finger at [fingerY] on the screen. */
+    data class StartDrag(val fingerY: Float) : SelectionAction
 
-    /** One step of a drag, in screen pixels. */
-    data class Drag(val by: Offset) : SelectionAction
+    /** One step of a drag, in screen pixels, which takes the finger to [fingerY] on the screen. */
+    data class Drag(val by: Offset, val fingerY: Float) : SelectionAction
+
+    /** The finger lifted, or the drag was called off. */
+    data object EndDrag : SelectionAction
     data object PutDown : SelectionAction
     data object Share : SelectionAction
     data object Delete : SelectionAction
@@ -63,21 +67,34 @@ class SelectionController(
     private val history: History,
     private val viewModel: EditorViewModel,
     private val clipboardStore: ClipboardStore,
+    /** Moves the page's content by some screen pixels, and returns how far it did move. */
+    scrollPage: suspend (Offset) -> Offset,
 ) {
     val state: SelectionState = viewModel.selectionState
+
+    private val autoScroll = SelectionAutoScroll(
+        scope, page, scrollPage,
+        // The page went one way under the finger, so on the page the selection goes the other way.
+        onScrolled = { moveBy(-it) },
+        showPage = { CanvasEventBus.refreshUiImmediately.emit(Unit) },
+    )
 
     // The open selection's displacement in screen pixels: rounding every step to page pixels would add up.
     private var screenDisplacement = Offset.Zero
 
     fun onAction(action: SelectionAction) {
         when (action) {
-            SelectionAction.StartDrag ->
+            is SelectionAction.StartDrag -> {
                 screenDisplacement = page.applyZoom(state.selection?.displacement ?: IntOffset.Zero).toOffset()
+                autoScroll.start(action.fingerY)
+            }
 
             is SelectionAction.Drag -> {
-                screenDisplacement += action.by
-                state.update { it.copy(displacement = page.removeZoom(screenDisplacement.round())) }
+                moveBy(action.by)
+                autoScroll.onFingerAt(action.fingerY)
             }
+
+            SelectionAction.EndDrag -> autoScroll.stop()
 
             SelectionAction.PutDown -> drop()
             SelectionAction.Share -> state.selection?.let { shareBitmap(page.context, it.picture) }
@@ -92,6 +109,12 @@ class SelectionController(
             SelectionAction.Copy -> copyToClipboard()
             SelectionAction.Duplicate -> duplicate()
         }
+    }
+
+    /** Moves the open selection over its page by [step] screen pixels. */
+    private fun moveBy(step: Offset) {
+        screenDisplacement += step
+        state.update { it.copy(displacement = page.removeZoom(screenDisplacement.round())) }
     }
 
     /** Whether another page is opening. A selection made now would be lost with the page still shown. */
@@ -111,6 +134,7 @@ class SelectionController(
     /** Puts the open selection down where it is. Returns whether there was one. */
     @IgnorableReturnValue
     fun drop(): Boolean {
+        autoScroll.stop()
         val selection = state.selection ?: return false
         state.returnInk()
         write(selection)
@@ -152,6 +176,7 @@ class SelectionController(
 
     private fun delete() {
         checkMainThread("SelectionController.delete")
+        autoScroll.stop()
         val selection = state.selection ?: return
         // Undo brings a moved or resized selection back as it was, a copy or paste where it was shown.
         val isMove = selection.mode == PlacementMode.Move
@@ -219,6 +244,7 @@ class SelectionController(
 
     /** Opens [new]. The selection open before is put down where it is; the screen stays on fast refresh. */
     private fun open(new: Selection) {
+        autoScroll.stop()
         val before = state.selection
         // First, so that the page is drawn with the ink of the one before and without the new one's.
         state.open(new)
