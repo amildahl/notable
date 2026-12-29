@@ -105,6 +105,13 @@ fun GeneralSettings(
             })
 
         SettingToggleRow(
+            label = stringResource(R.string.pdf_shows_margins),
+            value = settings.pdfShowsMargins,
+            onToggle = { isChecked ->
+                onSettingsChange { s -> s.copy(pdfShowsMargins = isChecked) }
+            })
+
+        SettingToggleRow(
             label = stringResource(R.string.preview_pdf_pagination),
             value = settings.visualizePdfPagination,
             onToggle = { isChecked ->

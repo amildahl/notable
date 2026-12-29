@@ -19,6 +19,7 @@
     <string name="continuous_stroke_slider">Płynny regulator grubości kreski</string>
     <string name="reopen_last_note_on_launch">Otwórz ostatnią notatkę po uruchomieniu</string>
     <string name="paginate_pdf">Podziel strony przy eksporcie</string>
+    <string name="pdf_shows_margins">Notatki obok strony w eksporcie do PDF</string>
     <string name="preview_pdf_pagination">Podgląd podziału stron</string>
     <string name="write_beside_sheet">Pisanie obok strony</string>
 

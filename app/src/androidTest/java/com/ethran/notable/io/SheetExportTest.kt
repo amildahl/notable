@@ -10,6 +10,7 @@ import androidx.core.graphics.createBitmap
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.ethran.notable.data.PageSaver
+import com.ethran.notable.data.datastore.GlobalAppSettings
 import com.ethran.notable.data.db.AppDatabase
 import com.ethran.notable.data.db.BookRepository
 import com.ethran.notable.data.db.Notebook
@@ -62,6 +63,7 @@ class SheetExportTest {
 
     @After
     fun tearDown() {
+        GlobalAppSettings.updateInMemory { it.copy(pdfShowsMargins = false) }
         db.close()
         image.delete()
         pdf.delete()
@@ -140,11 +142,7 @@ class SheetExportTest {
         // 1,500 to 1,540 across, 100 to 108 down; with the 50-pixel border the page is 1,590 wide.
         db.strokeDao().create(listOf(testStroke(infinite, x = 1500f, y = 100f)))
         val a4 = seedPage(SheetSize(1404, 1987))
-        val engine = ExportEngine(
-            context, createAppRepositoryForTest(context, db), PageRepository(db.pageDao()),
-            BookRepository(db.notebookDao(), db.pageDao()), renderer, DefaultAppEventBus(),
-            mockk<PageSaver>(relaxed = true), Dispatchers.IO, CoroutineScope(Dispatchers.IO),
-        )
+        val engine = exportEngine()
 
         for ((width, height) in listOf(1200 to 1800, 1800 to 1200)) {
             screen.set(width, height)
@@ -166,6 +164,45 @@ class SheetExportTest {
             assertEquals(1, it.pageCount)
         }
     }
+
+    /** With margins shown, the PDF page grows by them; the sheet keeps its size and its background stays on it. */
+    @Test
+    fun withMargins_thePdfPageGrows_andTheBackgroundStaysOnTheSheet() = runBlocking {
+        val sheet = SheetSize(595, 842) // one page pixel is one point
+        val pageId = seedPageWithBlackBackground(sheet)
+        // 100 to 140 left of the sheet, and 60 to 100 right of it.
+        db.strokeDao().create(listOf(testStroke(pageId, x = -140f, y = 300f), testStroke(pageId, x = 655f, y = 300f)))
+        val engine = exportEngine()
+
+        val sizes = listOf(false, true).map { showsMargins ->
+            GlobalAppSettings.updateInMemory { it.copy(pdfShowsMargins = showsMargins) }
+            writePdf { engine.writePageToPdfDocument(it, pageId, 1) }
+            PdfRenderer(ParcelFileDescriptor.open(pdf, ParcelFileDescriptor.MODE_READ_ONLY)).use { pages ->
+                pages.openPage(0).use { page ->
+                    val bitmap = createBitmap(page.width, page.height).apply { eraseColor(Color.WHITE) }
+                    page.render(bitmap, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
+                    if (showsMargins) {
+                        val sheetLeft = areaWithMargins(sheet, renderer.loadPageContent(pageId)!!).left.unaryMinus()
+                        fun isInk(x: Int) = (298..310).any { y -> bitmap.getPixel(sheetLeft + x, y) != Color.WHITE }
+                        assertTrue("left margin's ink", isInk(-120))
+                        assertTrue("right margin's ink", isInk(675))
+                        assertEquals("background beside the sheet", Color.WHITE, bitmap.getPixel(sheetLeft - 20, 100))
+                        assertEquals("background on the sheet", Color.BLACK, bitmap.getPixel(sheetLeft + 20, 100))
+                    }
+                    page.width to page.height
+                }
+            }
+        }
+        assertEquals("without", 595 to 842, sizes[0])
+        assertEquals("height with", 842, sizes[1].second)
+        assertTrue("width with: ${sizes[1].first}", sizes[1].first in (595 + 240)..(595 + 240 + 120))
+    }
+
+    private fun exportEngine() = ExportEngine(
+        context, createAppRepositoryForTest(context, db), PageRepository(db.pageDao()),
+        BookRepository(db.notebookDao(), db.pageDao()), renderer, DefaultAppEventBus(),
+        mockk<PageSaver>(relaxed = true), Dispatchers.IO, CoroutineScope(Dispatchers.IO),
+    )
 
     private suspend fun writePdf(write: suspend (PdfDocument) -> Unit) {
         val doc = PdfDocument()

@@ -108,12 +108,14 @@ class PageContentRenderer @Inject constructor(
         return data.page.getBackgroundType().resolveForExport(pageNumber)
     }
 
+    /** @param showsMargins whether ink and images beside the page's sheet are drawn too. */
     suspend fun drawPage(
         canvas: Canvas,
         data: PageWithData,
         scroll: Offset,
         scaleFactor: Float,
         resolvedBackground: BackgroundType? = null,
+        showsMargins: Boolean = false,
     ) {
         val resolvedBackgroundType = resolvedBackground ?: resolveExportBackgroundType(data)
 
@@ -144,6 +146,7 @@ class PageContentRenderer @Inject constructor(
 
         withContext(Dispatchers.Default) {
             canvas.scale(scaleFactor, scaleFactor)
+            val wholeCanvas = canvas.save()
             // A page with a sheet shows its sheet only, also on an output rounded up a little taller.
             data.page.sheet?.let { canvas.clipRect(-scroll.x, -scroll.y, it.width - scroll.x, it.height - scroll.y) }
 
@@ -158,6 +161,7 @@ class PageContentRenderer @Inject constructor(
                 repeat = resolvedBackgroundType is BackgroundType.ImageRepeating
             )
 
+            if (showsMargins) canvas.restoreToCount(wholeCanvas)
             data.images.forEach { drawImage(context, canvas, it, -scroll) }
             data.strokes.forEach { StrokeRenderers.current.drawStroke(canvas, it, -scroll) }
         }
