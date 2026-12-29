@@ -8,6 +8,7 @@ import androidx.compose.ui.unit.round
 import androidx.compose.ui.unit.toOffset
 import com.ethran.notable.data.db.Image
 import com.ethran.notable.data.db.Stroke
+import com.ethran.notable.data.personal.ContentCopies
 import com.ethran.notable.editor.canvas.CanvasEventBus
 import com.ethran.notable.editor.state.ClipboardContent
 import com.ethran.notable.editor.state.ClipboardStore
@@ -157,16 +158,15 @@ class SelectionController(
         val scroll = page.scroll
         val pageId = page.currentPageId
         // What is pasted is a copy, so it gets new ids.
-        select(
-            images = images.map {
-                it.copy(
-                    id = newId(), x = it.x + scroll.x.toInt(), y = it.y + scroll.y.toInt(),
-                    createdAt = now, pageId = pageId,
-                )
-            },
-            strokes = strokes.map { offsetStroke(it, scroll).copy(id = newId(), createdAt = now, pageId = pageId) },
-            mode = PlacementMode.Paste,
-        )
+        val newImages = images.map {
+            it.copy(
+                id = newId(), x = it.x + scroll.x.toInt(), y = it.y + scroll.y.toInt(),
+                createdAt = now, pageId = pageId,
+            )
+        }
+        val newStrokes = strokes.map { offsetStroke(it, scroll).copy(id = newId(), createdAt = now, pageId = pageId) }
+        reportCopies(images, strokes, newImages, newStrokes)
+        select(newImages, newStrokes, PlacementMode.Paste)
         viewModel.showHint("Pasted content from clipboard")
     }
 
@@ -238,10 +238,13 @@ class SelectionController(
     private fun duplicate() {
         val selection = state.selection ?: return
         val now = Date()
+        val images = selection.images.map { it.copy(id = newId(), createdAt = now) }
+        val strokes = selection.strokes.map { it.copy(id = newId(), createdAt = now) }
+        reportCopies(selection.images, selection.strokes, images, strokes)
         open(
             selection.copy(
-                images = selection.images.map { it.copy(id = newId(), createdAt = now) },
-                strokes = selection.strokes.map { it.copy(id = newId(), createdAt = now) },
+                images = images,
+                strokes = strokes,
                 mode = PlacementMode.Paste,
                 displacement = selection.displacement + IntOffset(DUPLICATE_SHIFT, DUPLICATE_SHIFT),
             )
@@ -308,6 +311,11 @@ class SelectionController(
     private fun Selection.withPictureRedrawn() = copy(picture = selectionBitmap(page, bounds, images, strokes))
 
     private fun newId() = UUID.randomUUID().toString()
+
+    private fun reportCopies(images: List<Image>, strokes: List<Stroke>, newImages: List<Image>, newStrokes: List<Stroke>) {
+        val ids = images.map { it.id }.zip(newImages.map { it.id }) + strokes.map { it.id }.zip(newStrokes.map { it.id })
+        ContentCopies.report(page.currentPageId, ids, ContentCopies.Kind.COPY)
+    }
 
     /**
      * Shows the page once a selection is gone. If the pen may draw again, the canvas shows the page as it turns it on:
