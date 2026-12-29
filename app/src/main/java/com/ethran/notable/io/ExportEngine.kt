@@ -47,7 +47,12 @@ import kotlin.math.roundToInt
 
 /* ---------------------------- Public API ---------------------------- */
 
-enum class ExportFormat { PDF, PNG, JPEG, XOPP }
+enum class ExportFormat {
+    PDF, PNG, JPEG, XOPP,
+
+    /** For a notebook made from a PDF: a copy of it with the ink as annotations ([PdfInkExporter]). */
+    INKED_PDF,
+}
 
 sealed class ExportTarget {
     data class Book(val bookId: String) : ExportTarget()
@@ -77,6 +82,9 @@ class ExportEngine @Inject constructor(
     @Inject
     lateinit var xoppFile : XoppFile
 
+    @Inject
+    lateinit var pdfInkExporter: PdfInkExporter
+
     suspend fun export(
         target: ExportTarget, format: ExportFormat, options: ExportOptions = ExportOptions()
     ): String {
@@ -93,6 +101,7 @@ class ExportEngine @Inject constructor(
             )
 
             ExportFormat.XOPP -> exportAsXopp(target, folderUri, baseFileName, options)
+            ExportFormat.INKED_PDF -> exportInkIntoPdf(target, folderUri, baseFileName)
         }
     }
 
@@ -198,7 +207,7 @@ class ExportEngine @Inject constructor(
         val (ext, mime, compressFormat) = when (format) {
             ExportFormat.PNG -> Triple("png", "image/png", Bitmap.CompressFormat.PNG)
             ExportFormat.JPEG -> Triple("jpg", "image/jpeg", Bitmap.CompressFormat.JPEG)
-            ExportFormat.PDF, ExportFormat.XOPP -> error("$format is not an image format")
+            ExportFormat.PDF, ExportFormat.XOPP, ExportFormat.INKED_PDF -> error("$format is not an image format")
         }
 
         when (target) {
@@ -234,6 +243,16 @@ class ExportEngine @Inject constructor(
             }
         }
     }
+    /* -------------------- Ink into a copy of the notebook's PDF -------------------- */
+
+    private suspend fun exportInkIntoPdf(target: ExportTarget, folderUri: Uri, baseFileName: String): String {
+        if (target !is ExportTarget.Book) return "Only a whole notebook can be saved into its PDF"
+        if (!isFileDirectory(folderUri)) return "Can't save to this folder"
+        val folder = File(requireNotNull(folderUri.path))
+        return pdfInkExporter.export(target.bookId, folder, "$baseFileName with ink")
+            .fold(onSuccess = { it }, onError = { it.userMessage })
+    }
+
     /* -------------------- XOPP export -------------------- */
 
     private suspend fun exportAsXopp(

@@ -87,6 +87,7 @@
     <string name="export_page_to">Export page to %1$s</string>
 
     <string name="export_book_to">Export book to %1$s</string>
+    <string name="save_ink_into_pdf">Save book ink into a copy of its PDF</string>
     <string name="copy_page_link">Copy link to page</string>
     <string name="copy_book_link">Copy link to book</string>
     <string name="copy_link">Copy link</string>

@@ -99,6 +99,7 @@
     <string name="export_page_to">Eksportuj stronę do %1$s</string>
 
     <string name="export_book_to">Eksportuj zeszyt do %1$s</string>
+    <string name="save_ink_into_pdf">Zapisz notatki w kopii pliku PDF</string>
     <string name="copy_page_link">Kopiuj link do strony</string>
     <string name="copy_book_link">Kopiuj link do zeszytu</string>
     <string name="copy_link">Kopiuj link</string>
