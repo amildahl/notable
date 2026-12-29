@@ -81,7 +81,7 @@ class PersonalDataTest {
         onMain {
             selection.select(emptyList(), view.strokes)
             selection.onAction(SelectionAction.Copy)
-            selection.onAction(SelectionAction.Drag(Offset(0f, 200f)))
+            selection.onAction(SelectionAction.Drag(Offset(0f, 200f), fingerY = 300f))
             selection.drop()
             selection.paste()
             val pasted = selection.state.selection!!.strokes.single().id

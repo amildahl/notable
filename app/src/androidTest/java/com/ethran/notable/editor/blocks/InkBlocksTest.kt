@@ -130,7 +130,7 @@ class InkBlocksTest {
         onMain {
             tower.startBlockDrag(inBlock)
             tower.selection.onAction(SelectionAction.Duplicate)
-            tower.selection.onAction(SelectionAction.Drag(Offset(300f, 0f)))
+            tower.selection.onAction(SelectionAction.Drag(Offset(300f, 0f), fingerY = 300f))
             val copy = ids(tower.selection.state.selection!!.strokes)
             tower.dropSelection()
             val block = InkBlocks.commonBlock(view.strokes.filter { it.id in copy })

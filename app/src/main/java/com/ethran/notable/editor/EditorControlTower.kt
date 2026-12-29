@@ -349,14 +349,15 @@ class EditorControlTower(
         val block = blockAt(page, position).ifEmpty { return false }
         selection.select(emptyList(), block)
         if (viewModel.selectionState.selection == null) return false
-        selection.onAction(SelectionAction.StartDrag)
+        selection.onAction(SelectionAction.StartDrag(fingerY = position.y))
         return true
     }
 
-    override fun dragBlock(delta: Offset, position: Offset) = selection.onAction(SelectionAction.Drag(delta))
+    override fun dragBlock(delta: Offset, position: Offset) =
+        selection.onAction(SelectionAction.Drag(delta, fingerY = position.y))
 
     // The block stays selected where it is, as after any drag.
-    override fun endBlockDrag() = Unit
+    override fun endBlockDrag() = selection.onAction(SelectionAction.EndDrag)
 
     @IgnorableReturnValue
     override fun dropSelection(): Boolean {
