@@ -120,6 +120,9 @@ data class AppSettings(
     val receivePdfs: Boolean = false,
     // Experimental, Android 13+: also receive over Notable's own Wi-Fi Direct network.
     val receiveOverDirect: Boolean = false,
+    // Only where the firmware can do it. The text is for searching: the ink is never changed.
+    val recognizeHandwriting: Boolean = false,
+    val recognitionLanguage: String = "en_US",
     val reopenLastNoteOnLaunch: Boolean = false,
     val lastOpenedPageId: String? = null,
 

@@ -68,6 +68,8 @@ android {
     buildFeatures {
         compose = true
         buildConfig = true
+        // The BOOX handwriting recognition service (recognition/OnyxRecognizer.kt).
+        aidl = true
     }
     packaging {
         resources {

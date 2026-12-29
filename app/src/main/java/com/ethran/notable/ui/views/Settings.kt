@@ -60,6 +60,7 @@ import com.ethran.notable.BuildConfig
 import com.ethran.notable.R
 import com.ethran.notable.data.datastore.AppSettings
 import com.ethran.notable.navigation.NavigationDestination
+import com.ethran.notable.recognition.RecognitionSettings
 import com.ethran.notable.ui.LocalSnackContext
 import com.ethran.notable.ui.SnackConf
 import com.ethran.notable.ui.components.DebugSettings
@@ -188,6 +189,7 @@ fun SettingsContent(
                     0 -> Column {
                         GeneralSettings(settings, onUpdateSettings)
                         PdfReceiverSettings(settings, onUpdateSettings, receiver, receiverCallbacks)
+                        RecognitionSettings(settings, onUpdateSettings)
                     }
                     1 -> GesturesSettings(
                         settings, onUpdateSettings, listOfGestures, availableGestures

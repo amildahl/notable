@@ -93,6 +93,16 @@
     <string name="copy_link">Copy link</string>
     <string name="link_format">Copied link format</string>
     <string name="add_page">Add Page</string>
+    <string name="recognize_handwriting">Recognize handwriting, to search it (on this device)</string>
+    <string name="recognition_language">Language of the handwriting</string>
+    <string name="recognition_done">All pages have been read.</string>
+    <string name="recognition_unread">Pages still to read, once you stop writing: %1$d</string>
+    <string name="recognition_failed">The tablet\'s recognizer failed on %1$d page(s); it may lack this language. Still to read: %2$d</string>
+    <string name="search_handwriting">Search handwriting</string>
+    <string name="search_no_matches">No page has all these words.</string>
+    <string name="search_quick_page">Quick page</string>
+    <string name="search_book_page">%1$s, page %2$d</string>
+    <string name="search_back">Back</string>
     <string name="receive_pdfs">Receive PDFs from a computer</string>
     <string name="receive_pdfs_how">Connect the tablet over USB and run this on the computer (needs adb):</string>
     <string name="receive_pdfs_after">A new file name becomes a notebook that follows the file. Sending it again updates it and keeps your notes. Add &amp;page=3 to the address to open page 3.</string>

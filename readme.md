@@ -75,6 +75,7 @@ Future plans include exploring how AI can enhance the app, with a focus on solut
 * ✏️ **Scribble to erase:** erase content by scribbling over it (disabled by default) — contributed by [@niknal357](https://github.com/niknal357).
 * 🔄 **Auto-refresh on background change:** useful when using a tablet as a second display — see [Working with LaTeX](#working-with-latex).
 * ☁️ **WebDAV sync (experimental):** sync notebooks with a WebDAV server. Still in testing — keep backups.
+* 🔎 **Search handwriting (BOOX):** the tablet's own recognizer reads pages in the background, so you can search them. The ink stays as you wrote it. Off by default. The way to reach the recognizer comes from [aragonite](https://github.com/jdkruzr/aragonite), by way of [ivanlee1999's fork](https://github.com/ivanlee1999/notable).
 
 ---
 

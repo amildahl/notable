@@ -105,6 +105,16 @@
     <string name="copy_link">Kopiuj link</string>
     <string name="link_format">Format kopiowanego linku</string>
     <string name="add_page">Dodaj stronę</string>
+    <string name="recognize_handwriting">Rozpoznawaj pismo odręczne, aby je przeszukiwać (na tym urządzeniu)</string>
+    <string name="recognition_language">Język pisma</string>
+    <string name="recognition_done">Wszystkie strony zostały odczytane.</string>
+    <string name="recognition_unread">Strony do odczytania, gdy przestaniesz pisać: %1$d</string>
+    <string name="recognition_failed">Rozpoznawanie nie powiodło się na stronach: %1$d; urządzenie może nie mieć tego języka. Do odczytania: %2$d</string>
+    <string name="search_handwriting">Szukaj w piśmie odręcznym</string>
+    <string name="search_no_matches">Żadna strona nie zawiera wszystkich tych słów.</string>
+    <string name="search_quick_page">Szybka strona</string>
+    <string name="search_book_page">%1$s, strona %2$d</string>
+    <string name="search_back">Wstecz</string>
     <string name="receive_pdfs">Odbieraj pliki PDF z komputera</string>
     <string name="receive_pdfs_how">Podłącz tablet przez USB i uruchom to na komputerze (wymaga adb):</string>
     <string name="receive_pdfs_after">Nowa nazwa pliku staje się notatnikiem, który śledzi plik. Ponowne wysłanie aktualizuje go i zachowuje notatki. Dodaj &amp;page=3 do adresu, aby otworzyć stronę 3.</string>

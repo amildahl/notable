@@ -12,6 +12,8 @@ import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
 import com.ethran.notable.editor.EditorDestination
 import com.ethran.notable.editor.EditorView
+import com.ethran.notable.recognition.SearchDestination
+import com.ethran.notable.recognition.SearchView
 import com.ethran.notable.ui.views.BugReportDestination
 import com.ethran.notable.ui.views.BugReportScreen
 import com.ethran.notable.ui.views.Library
@@ -128,6 +130,13 @@ fun NotableNavHost(
                     goToLibrary = { folderId -> appNavigator.goToLibrary(folderId) },
                     goToEditor = { pageId, bId -> appNavigator.goToEditor(pageId, bId) },
                     bookId = it.arguments?.getString(PagesDestination.BOOK_ID_ARG)!!,
+                )
+                appNavigator.cleanCurrentPageId()
+            }
+            composable(route = SearchDestination.route) {
+                SearchView(
+                    onBack = { appNavigator.goBack() },
+                    onOpenPage = { pageId, bookId -> appNavigator.goToEditor(pageId, bookId) },
                 )
                 appNavigator.cleanCurrentPageId()
             }
