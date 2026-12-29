@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<meta charset="utf-8">
+<!-- Draws a diagram for MermaidRenderer.kt, which gets the picture or the error through `app`. -->
+<body>
+<script>
+// What Mermaid uses and the WebView of older tablets lacks (Chromium 80 to 97).
+function add(target, name, value) {
+    if (!target[name]) Object.defineProperty(target, name, { value, writable: true, configurable: true });
+}
+function at(index) {
+    const i = Math.trunc(index) || 0;
+    return this[i < 0 ? this.length + i : i];
+}
+add(Array.prototype, 'at', at);
+add(String.prototype, 'at', at);
+add(Object.getPrototypeOf(Int8Array.prototype), 'at', at);
+add(Object, 'hasOwn', (object, key) => Object.prototype.hasOwnProperty.call(object, key));
+add(String.prototype, 'replaceAll', function (from, to) {
+    return from instanceof RegExp ? this.replace(from, to) : this.split(from).join(typeof to === 'function' ? to(from) : to);
+});
+add(window, 'structuredClone', function clone(value) {
+    if (value === null || typeof value !== 'object') return value;
+    if (value instanceof Date) return new Date(value);
+    if (value instanceof Map) return new Map([...value].map(([k, v]) => [clone(k), clone(v)]));
+    if (value instanceof Set) return new Set([...value].map(clone));
+    if (Array.isArray(value)) return value.map(clone);
+    return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, clone(v)]));
+});
+</script>
+<script src="mermaid.js"></script>
+<script>
+const INK = '#000000', PAPER = '#ffffff', SHADE = '#eeeeee';
+
+// Black on white: e-ink shows thin gray lines badly.
+mermaid.initialize({
+    startOnLoad: false,
+    securityLevel: 'strict',
+    htmlLabels: false,
+    suppressErrorRendering: true,
+    theme: 'base',
+    fontFamily: 'sans-serif',
+    themeVariables: {
+        primaryColor: PAPER, primaryTextColor: INK, primaryBorderColor: INK, lineColor: INK, textColor: INK,
+        actorBkg: PAPER, actorBorder: INK, actorTextColor: INK, actorLineColor: INK, signalColor: INK,
+        signalTextColor: INK, labelBoxBkgColor: SHADE, labelBoxBorderColor: INK, labelTextColor: INK,
+        loopTextColor: INK, noteBkgColor: SHADE, noteBorderColor: INK, noteTextColor: INK,
+        activationBkgColor: SHADE, activationBorderColor: INK, sequenceNumberColor: PAPER,
+    },
+    sequence: { useMaxWidth: false, mirrorActors: false },
+});
+
+async function draw(source, scale, maxSide) {
+    try {
+        const { diagramType } = await mermaid.parse(source);
+        if (diagramType !== 'sequence') throw new Error('This is no sequenceDiagram but: ' + diagramType);
+        const { svg } = await mermaid.render('diagram', source);
+        app.onPicture(await toPng(svg, scale, maxSide));
+    } catch (e) {
+        app.onInvalid(String((e && e.message) || e));
+    }
+}
+
+async function toPng(svg, scale, maxSide) {
+    const root = new DOMParser().parseFromString(svg, 'image/svg+xml').documentElement;
+    const [, , width, height] = root.getAttribute('viewBox').split(/[ ,]+/).map(Number);
+    const by = Math.min(scale, maxSide / Math.max(width, height));
+    root.setAttribute('width', width * by);
+    root.setAttribute('height', height * by);
+    const image = new Image();
+    await new Promise((resolve, reject) => {
+        image.onload = resolve;
+        image.onerror = () => reject(new Error('The drawing could not be shown'));
+        image.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(root));
+    });
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.ceil(width * by);
+    canvas.height = Math.ceil(height * by);
+    const context = canvas.getContext('2d');
+    context.fillStyle = PAPER;
+    context.fillRect(0, 0, canvas.width, canvas.height);
+    context.drawImage(image, 0, 0, canvas.width, canvas.height);
+    return canvas.toDataURL('image/png').split(',')[1];
+}
+</script>
+</body>

@@ -60,6 +60,7 @@ import com.ethran.notable.BuildConfig
 import com.ethran.notable.R
 import com.ethran.notable.data.datastore.AppSettings
 import com.ethran.notable.io.obsidian.ObsidianSettings
+import com.ethran.notable.diagram.DiagramSettings
 import com.ethran.notable.navigation.NavigationDestination
 import com.ethran.notable.recognition.RecognitionSettings
 import com.ethran.notable.ui.LocalSnackContext
@@ -192,6 +193,7 @@ fun SettingsContent(
                         PdfReceiverSettings(settings, onUpdateSettings, receiver, receiverCallbacks)
                         RecognitionSettings(settings, onUpdateSettings)
                         ObsidianSettings(settings, onUpdateSettings)
+                        DiagramSettings(settings, onUpdateSettings)
                     }
                     1 -> GesturesSettings(
                         settings, onUpdateSettings, listOfGestures, availableGestures

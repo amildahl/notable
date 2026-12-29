@@ -24,6 +24,7 @@ com.ethran.notable/
     - BackgroundFileWatcher.kt — Reports external changes to observed images and PDFs outside the receive folder (deprecated).
     - dbUtils.kt — The database directory, and copying images and backgrounds into it.
 
+- diagram/ — Sketched sequence diagrams made into drawn ones, off by default: the steps (SketchCleaner.kt, DiagramViewModel.kt), the only code that sends anything to the Claude API (ClaudeDiagramReader.kt) and the user's encrypted key (ClaudeKey.kt), drawing Mermaid in a WebView without network from `assets/mermaid` (MermaidRenderer.kt; `scripts/bundle-mermaid.sh` makes the asset), the source kept for each diagram (DiagramSources.kt), and the UI (DiagramDialogs.kt, DiagramSettings.kt, DiagramPlacement.kt).
 - editor/ — The core note-taking engine
     - blocks/ — Ink blocks: strokes selected and moved as one (InkBlocks.kt), kept in the personal database (InkBlockStore.kt), and found under a finger (BlockHold.kt).
     - canvas/ — The drawing surface and its hardware-specific logic (see `docs/raw-drawing.md`):

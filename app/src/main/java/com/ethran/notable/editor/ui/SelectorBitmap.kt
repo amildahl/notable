@@ -66,9 +66,9 @@ private val TURNS = listOf(
     Triple(StrokeTurn.TOP_TO_BOTTOM, R.drawable.flip_top_bottom, "Flip top to bottom"),
 )
 
-/** The open selection, if any, over its page, with its buttons. */
+/** The open selection, if any, over its page, with its buttons. [extraButton] comes after them, with the size it gets. */
 @Composable
-fun SelectedBitmap(controller: SelectionController) {
+fun SelectedBitmap(controller: SelectionController, extraButton: @Composable (Modifier) -> Unit = {}) {
     val selection = controller.state.selection ?: return
     val page = controller.page
     // Read whenever the view moves: the selection lies on the page, and scrolls and zooms with it.
@@ -94,6 +94,7 @@ fun SelectedBitmap(controller: SelectionController) {
             canGroup = selection.images.isEmpty(),
             isBlock = isBlock,
             onAction = controller::onAction,
+            extraButton = extraButton,
         )
     }
 }
@@ -164,6 +165,7 @@ private fun SelectionButtons(
     canGroup: Boolean,
     isBlock: Boolean,
     onAction: (SelectionAction) -> Unit,
+    extraButton: @Composable (Modifier) -> Unit,
 ) {
     val toolbarPadding = 4
 
@@ -241,5 +243,6 @@ private fun SelectionButtons(
             modifier = size,
             contentDescription = if (isBlock) "Ungroup" else "Group",
         )
+        extraButton(size)
     }
 }
