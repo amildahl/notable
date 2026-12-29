@@ -41,7 +41,7 @@ private val fileUtilsLog = ShipBook.getLogger("FileUtilsLogger")
 fun getLinkedFilesDir(): File {
     val documentsDir =
         Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOCUMENTS)
-    val dbDir = File(documentsDir, "/notable/Linked")
+    val dbDir = File(documentsDir, "/notable-personal/Linked")
     if (!dbDir.exists()) {
         dbDir.mkdirs()
     }

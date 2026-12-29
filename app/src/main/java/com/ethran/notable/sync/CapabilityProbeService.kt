@@ -117,7 +117,7 @@ class CapabilityProbeService @Inject constructor() {
         private const val TAG = "CapabilityProbeService"
         private const val JSON = "application/json"
 
-        private const val PROBE_ROOT = "/notable/.capability-probe"
+        private const val PROBE_ROOT = "/notable-personal/.capability-probe"
         private const val OBSERVE_DIR = "$PROBE_ROOT/notebooks"
         private const val PROBE_NB = "$OBSERVE_DIR/probe"
         private const val PAGES_DIR = "$PROBE_NB/pages"

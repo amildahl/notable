@@ -396,7 +396,7 @@ class ExportEngine @Inject constructor(
         val documentsDir =
             Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOCUMENTS)
 
-        val targetPath = listOfNotBlank("notable", subfolderPath).joinToString(File.separator)
+        val targetPath = listOfNotBlank("notable-personal", subfolderPath).joinToString(File.separator)
         val dir = File(documentsDir, targetPath)
         if (!dir.exists()) dir.mkdirs()
         return dir.toUri()

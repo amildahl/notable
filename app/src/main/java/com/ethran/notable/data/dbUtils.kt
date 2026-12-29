@@ -35,7 +35,7 @@ fun getDbDirOrNull(): File? {
 fun dbDirPath(): File {
     val documentsDir =
         Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOCUMENTS)
-    return File(documentsDir, "notabledb")
+    return File(documentsDir, "notabledb-personal")
 }
 
 fun ensureImagesFolder(): File {

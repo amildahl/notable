@@ -164,7 +164,7 @@ class XoppImportTest {
         // The one folder that the app's own provider shares.
         File(context.cacheDir, "images").mkdirs()
         val file = firstPageOfFixture("images/1000001234")
-        val uri = FileProvider.getUriForFile(context, "com.ethran.notable.provider", file, "Zażółć (2).XOPP")
+        val uri = FileProvider.getUriForFile(context, "${context.packageName}.provider", file, "Zażółć (2).XOPP")
 
         importEngine.import(uri).successData()
 

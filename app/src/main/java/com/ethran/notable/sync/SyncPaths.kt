@@ -6,7 +6,7 @@ package com.ethran.notable.sync
  * and make future structural changes easier.
  */
 object SyncPaths {
-    private const val ROOT = "notable"
+    private const val ROOT = "notable-personal"
 
     fun rootDir() = "/$ROOT"
     fun notebooksDir() = "/$ROOT/notebooks"

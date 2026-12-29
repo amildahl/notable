@@ -10,15 +10,15 @@ class SyncPathsExtraTest {
     fun image_and_background_paths_are_scoped_under_the_notebook() {
         val notebookId = "nb-42"
 
-        assertEquals("/notable/notebooks/nb-42/images", SyncPaths.imagesDir(notebookId))
+        assertEquals("/notable-personal/notebooks/nb-42/images", SyncPaths.imagesDir(notebookId))
         assertEquals(
-            "/notable/notebooks/nb-42/images/foo.png",
+            "/notable-personal/notebooks/nb-42/images/foo.png",
             SyncPaths.imageFile(notebookId, "foo.png")
         )
 
-        assertEquals("/notable/notebooks/nb-42/backgrounds", SyncPaths.backgroundsDir(notebookId))
+        assertEquals("/notable-personal/notebooks/nb-42/backgrounds", SyncPaths.backgroundsDir(notebookId))
         assertEquals(
-            "/notable/notebooks/nb-42/backgrounds/grid.pdf",
+            "/notable-personal/notebooks/nb-42/backgrounds/grid.pdf",
             SyncPaths.backgroundFile(notebookId, "grid.pdf")
         )
     }
