@@ -18,7 +18,7 @@ All features are done and pass their automated tests. Every one still needs the 
 | `feat/pdf-annotation-save` | Save ink into a copy of the original PDF, as annotations. | candidate |
 | `feat/handwriting-recognition` * | Search handwriting with the tablet's own recognizer. A port, as the code of #432 is not public: from ivanlee1999's fork and jdkruzr/aragonite (GPL-3.0, credited in the files). Another engine goes behind `HandwritingRecognizer`. | |
 | `feat/obsidian-export` * | Export to a folder of Markdown notes. Builds on recognition. | |
-| `feat/share-to-notable` | Share a PDF or a web article to a new notebook. Two commits. | |
+| `feat/share-to-notable` | Share a PDF or a web article to a new notebook. A page that can't be read opens in the app, to sign in and import it from there. Three commits. | |
 | `feat/sketch-to-mermaid` * | Turn a sketched sequence diagram into a drawn one with the Claude API. | no |
 
 ## Check by hand on the tablet
@@ -51,7 +51,8 @@ PDF:
 
 12. Settings → General: turn on "Show ink beside the page in PDF exports", write beside a page, and export.
 13. In a notebook made from a PDF: menu → "Save book ink into a copy of its PDF". Open the copy in another reader, on a
-    computer too: ink in place, text can be selected. The original is unchanged.
+    computer too: ink in place, text can be selected. The original is unchanged. Fountain, brush and calligraphy
+    strokes vary in width as in Notable (seen only in MuPDF and Poppler so far).
 
 Handwriting recognition (Settings → General; the setting shows only if the firmware has the recognizer):
 
@@ -68,7 +69,9 @@ Obsidian (Settings → General → choose a folder in the vault):
 Sharing:
 
 19. From the file manager and from the browser, share a PDF to "New notebook in Notable Personal".
-20. From the browser, share an article. Then one that needs a login: Notable says so.
+20. From the browser, share an article. Then one that needs a login: it opens in Notable, under the name of its site.
+    Sign in, open the article, scroll through it, and tap "Import this page". Compare the end of it with the original.
+    Try the sites you read: only a practice site was tried so far.
 
 Sketch to Mermaid (Settings → General; needs an API key from the Claude Console, billed to you):
 
@@ -83,12 +86,16 @@ Sketch to Mermaid (Settings → General; needs an API key from the Claude Consol
   code for tablets other than BOOX, so expect no trouble on a BOOX, but look out for it in check 2.
 - Space: what is "below the line" is decided by the middle of a stroke or image, not by whether the line touches it. On a
   page with a fixed sheet, ink pushed down can go past the sheet's end. It is kept, and undo brings it back.
-- PDF annotations have one width each, so fountain and brush strokes get their average width. Images are left out, and
-  so is ink on pages that do not show that PDF; the message says how many. Always a new file, never the original.
+- Ink saved into a PDF: fountain, brush and calligraphy strokes keep their varying width. Pencil and charcoal lose
+  their texture and get one width. A program that edits the ink may redraw it with one width. Images are left out, and so is ink on pages that do not show that PDF; the message says how many. Always a new file, never the original.
 - Obsidian notes are found again by their `source`, among the notes directly in the folder. Moving one makes a new one.
-- Web articles: no cookies are sent, so only what a stranger can read is imported. Pages that JavaScript builds mostly
-  have no article. A page that says it is for subscribers is refused even if its text could be read. An article with a
-  Chinese, Japanese or Korean character makes a PDF of 20 MB.
+- Web articles are first read without cookies, as a stranger sees them. A page that needs a login, is built by
+  JavaScript or says it is for subscribers opens in the app instead. From there only what you can see is imported: what
+  a site hides, blurs or cuts off stays out, and so do images that need the sign-in. Expand a "read more" and close
+  notices first.
+- Sign-ins made there stay on the tablet, in the app's private storage and in no backup, until you tap "Forget
+  sign-ins". "Sign in with Google" does not work there: Google blocks it in every app's web view.
+- An article with a Chinese, Japanese or Korean character makes a PDF of 20 MB.
 - Sketch to Mermaid is off by default. Only the picture of the selection is sent, after a dialog that says so, to
   `claude-opus-5-6`; Anthropic keeps API requests to this model for 30 days. If a safety check stops a request, another
   Claude model may answer it. The key is encrypted with the Android Keystore, in the app's private storage. It is not in
