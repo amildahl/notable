@@ -17,6 +17,8 @@ import com.ethran.notable.data.events.AppEvent
 import com.ethran.notable.data.events.AppEventBus
 import com.ethran.notable.data.db.BookRepository
 import com.ethran.notable.data.db.PageRepository
+import com.ethran.notable.data.db.PageWithData
+import com.ethran.notable.data.model.SheetSize
 import com.ethran.notable.di.ApplicationScope
 import com.ethran.notable.di.IoDispatcher
 import com.ethran.notable.utils.AppResult
@@ -41,6 +43,7 @@ import java.time.format.DateTimeFormatter
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlin.coroutines.cancellation.CancellationException
+import kotlin.math.roundToInt
 
 /* ---------------------------- Public API ---------------------------- */
 
@@ -398,6 +401,11 @@ class ExportEngine @Inject constructor(
     internal suspend fun writePageToPdfDocument(doc: PdfDocument, pageId: String, pageNumber: Int) {
         ensureNotMainThread("ExportPdf")
         val data = pageContentRenderer.loadPageContent(pageId) ?: return
+        val sheet = data.page.sheet
+        if (sheet != null && GlobalAppSettings.current.pdfShowsMargins) {
+            writeSheetWithMargins(doc, data, sheet, pageNumber)
+            return
+        }
         val (width, height) = exportSize(data)
         val scale = exportScale(width)
         // A page with a sheet is one PDF page of its sheet; an infinite page is cut into A4 pages if set.
@@ -413,6 +421,18 @@ class ExportEngine @Inject constructor(
             )
             doc.finishPage(page)
         }
+    }
+
+    /** One PDF page with the sheet as large as ever, A4 wide, and as much room around it as its margins' content takes. */
+    private suspend fun writeSheetWithMargins(doc: PdfDocument, data: PageWithData, sheet: SheetSize, pageNumber: Int) {
+        val scale = exportScale(sheet.width)
+        val area = areaWithMargins(sheet, data)
+        val width = (area.width() * scale).roundToInt().coerceAtLeast(1)
+        val height = (area.height() * scale).roundToInt().coerceAtLeast(1)
+        val page = doc.startPage(PdfDocument.PageInfo.Builder(width, height, pageNumber).create())
+        page.canvas.translate(-area.left * scale, -area.top * scale)
+        pageContentRenderer.drawPage(page.canvas, data, scroll = Offset.Zero, scaleFactor = scale, showsMargins = true)
+        doc.finishPage(page)
     }
 
 

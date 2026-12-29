@@ -1,8 +1,12 @@
 package com.ethran.notable.io
 
+import android.graphics.Rect
 import com.ethran.notable.data.datastore.A4_HEIGHT
 import com.ethran.notable.data.datastore.A4_WIDTH
 import com.ethran.notable.data.db.PageWithData
+import com.ethran.notable.data.model.SheetSize
+import com.ethran.notable.editor.drawing.inkBounds
+import com.ethran.notable.editor.utils.imageBoundsInt
 import com.ethran.notable.screenLongSide
 import com.ethran.notable.screenShortSide
 import kotlin.math.ceil
@@ -38,6 +42,21 @@ internal fun contentBottom(data: PageWithData): Int = maxOf(
  * pixels wide ([exportSize]).
  */
 internal fun exportScale(width: Int): Float = A4_WIDTH.toFloat() / width
+
+/**
+ * The part of the page that a PDF shows if it is to show what lies beside [data]'s [sheet] too: the sheet, and all ink
+ * and images with a border around them.
+ */
+internal fun areaWithMargins(sheet: SheetSize, data: PageWithData): Rect {
+    val content = inkBounds(data.strokes)
+    if (data.images.isNotEmpty()) content.union(imageBoundsInt(data.images))
+    return Rect(0, 0, sheet.width, sheet.height).apply {
+        if (content.left < left) left = content.left - EXPORT_BORDER
+        if (content.top < top) top = content.top - EXPORT_BORDER
+        if (content.right > right) right = content.right + EXPORT_BORDER
+        if (content.bottom > bottom) bottom = content.bottom + EXPORT_BORDER
+    }
+}
 
 /** One PDF page of a page's export: [heightPt] points tall, showing the page from [topPx] (page pixels) down. */
 internal data class PdfExportPart(val heightPt: Int, val topPx: Float)

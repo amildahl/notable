@@ -24,7 +24,8 @@ Page size, for every format (`exportSize`)
 - Rotating the device must leave the export unchanged. Omit editor-only guides
   such as margin and pagination lines.
 - A page with a sheet exports as exactly its sheet. In PDF and images, what lies beside it (ink
-  in the margins) is left out. A .xopp keeps editable ink beside the sheet, off the page.
+  in the margins) is left out, unless **Show ink beside the page in PDF exports** is on: a PDF page
+  then grows around the sheet to hold it all, the sheet staying as large. A .xopp keeps editable ink beside the sheet, off the page.
   A linked notebook's .xopp is written this way on close.
 - An infinite page expands to fit its content. Its minimum width is the screen's short side
   and its minimum height is the long side. Wide content makes a wider page without clipping ink.
