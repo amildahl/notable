@@ -27,6 +27,7 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.io.IOException
+import java.io.RandomAccessFile
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -185,6 +186,8 @@ class ObsidianExporter @Inject constructor(
         val new = File(file.parentFile, ".${file.name}.new")
         try {
             write(new)
+            // The move can reach the disk before the text does: losing power in between would leave an empty note.
+            RandomAccessFile(new, "rw").use { it.fd.sync() }
             if (!new.renameTo(file)) throw IOException("can't write ${file.name}")
         } finally {
             val _ = new.delete()
