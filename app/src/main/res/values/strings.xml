@@ -91,6 +91,11 @@
     <string name="copy_link">Copy link</string>
     <string name="link_format">Copied link format</string>
     <string name="add_page">Add Page</string>
+    <string name="obsidian_no_folder">Export notes to a folder, such as an Obsidian vault</string>
+    <string name="obsidian_folder">Obsidian folder: %1$s</string>
+    <string name="obsidian_choose_folder">Choose</string>
+    <string name="obsidian_folder_not_local">Choose a folder on this device or its memory card.</string>
+    <string name="obsidian_export_on_close">Update a notebook\'s Obsidian note when it is closed</string>
     <string name="recognize_handwriting">Recognize handwriting, to search it (on this device)</string>
     <string name="recognition_language">Language of the handwriting</string>
     <string name="recognition_done">All pages have been read.</string>

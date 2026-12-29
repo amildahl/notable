@@ -121,6 +121,9 @@ data class AppSettings(
     // Only where the firmware can do it. The text is for searching: the ink is never changed.
     val recognizeHandwriting: Boolean = false,
     val recognitionLanguage: String = "en_US",
+    /** The path of the folder that notes are exported to; null until one is chosen. */
+    val obsidianFolder: String? = null,
+    val obsidianExportOnClose: Boolean = false,
     val reopenLastNoteOnLaunch: Boolean = false,
     val lastOpenedPageId: String? = null,
 

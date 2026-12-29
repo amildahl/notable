@@ -133,6 +133,7 @@ Storage access is required to manage notes, assets, and to observe PDF backgroun
 
 The app supports the following formats:
 
+- **Obsidian** — pages and notebooks can be exported to a folder of Markdown notes, with their image and, if recognized, their text. Exporting again updates the note and keeps what you added to it. Choose the folder in Settings → General.
 - **PDF** — export and import supported. A computer can also push a PDF to the tablet, and the notebook shows each new version (see [Receiving PDFs from a computer](#receiving-pdfs-from-a-computer)).
 - **PNG** — export supported for handwriting selections, individual pages, and entire books.  
 - **JPEG** — export supported for individual pages.  

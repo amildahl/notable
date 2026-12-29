@@ -24,6 +24,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.PopupProperties
 import com.ethran.notable.R
 import com.ethran.notable.data.datastore.BUTTON_SIZE
+import com.ethran.notable.data.datastore.GlobalAppSettings
 import com.ethran.notable.editor.ToolbarAction
 import com.ethran.notable.editor.ToolbarUiState
 import com.ethran.notable.editor.state.Mode
@@ -100,6 +101,11 @@ private fun ToolbarMenuContent(
             onAction(ToolbarAction.ExportPage(ExportFormat.XOPP))
             onAction(ToolbarAction.ToggleMenu)
         }
+        val exportsToObsidian = GlobalAppSettings.current.obsidianFolder != null
+        if (exportsToObsidian) MenuItem(stringResource(R.string.export_page_to, "Obsidian")) {
+            onAction(ToolbarAction.ExportToObsidian(wholeBook = false))
+            onAction(ToolbarAction.ToggleMenu)
+        }
         MenuItem(stringResource(R.string.copy_page_link)) {
             onAction(ToolbarAction.CopyPageLink)
             onAction(ToolbarAction.ToggleMenu)
@@ -118,6 +124,10 @@ private fun ToolbarMenuContent(
             }
             MenuItem(stringResource(R.string.export_book_to, "xopp")) {
                 onAction(ToolbarAction.ExportBook(ExportFormat.XOPP))
+                onAction(ToolbarAction.ToggleMenu)
+            }
+            if (exportsToObsidian) MenuItem(stringResource(R.string.export_book_to, "Obsidian")) {
+                onAction(ToolbarAction.ExportToObsidian(wholeBook = true))
                 onAction(ToolbarAction.ToggleMenu)
             }
             MenuItem(stringResource(R.string.copy_book_link)) {

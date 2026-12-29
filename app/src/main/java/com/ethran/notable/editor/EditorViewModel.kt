@@ -185,6 +185,7 @@ sealed class ToolbarAction {
     data class ImagePicked(val uri: Uri) : ToolbarAction()
     data class ExportPage(val format: ExportFormat) : ToolbarAction()
     data class ExportBook(val format: ExportFormat) : ToolbarAction()
+    data class ExportToObsidian(val wholeBook: Boolean) : ToolbarAction()
     object CopyPageLink : ToolbarAction()
     object CopyBookLink : ToolbarAction()
     object AddPage : ToolbarAction()
@@ -357,6 +358,7 @@ class EditorViewModel @Inject constructor(
         selectionState.reset()
         bookId?.let { bookId ->
             exportEngine.exportToLinkedFileAsync(bookId)
+            exportEngine.exportToObsidianOnClose(bookId)
         }
 
         page.disposeOldPage()
@@ -443,6 +445,12 @@ class EditorViewModel @Inject constructor(
 
             is ToolbarAction.ExportBook -> {
                 bookId?.let { handleExport(ExportTarget.Book(it), action.format) }
+            }
+
+            is ToolbarAction.ExportToObsidian -> {
+                val book = bookId?.takeIf { action.wholeBook }
+                val target = if (book != null) ExportTarget.Book(book) else ExportTarget.Page(currentPageId)
+                runExport { exportEngine.exportToObsidian(target) }
             }
 
             ToolbarAction.CopyPageLink -> {
@@ -560,10 +568,12 @@ class EditorViewModel @Inject constructor(
         }
     }
 
-    private fun handleExport(target: ExportTarget, format: ExportFormat) {
+    private fun handleExport(target: ExportTarget, format: ExportFormat) = runExport { exportEngine.export(target, format) }
+
+    private fun runExport(export: suspend () -> String) {
         viewModelScope.launch(Dispatchers.IO) {
             try {
-                val result = exportEngine.export(target, format)
+                val result = export()
                 snackDispatcher.showOrUpdateSnack(SnackConf(text = result, duration = 4000))
             } catch (e: Exception) {
                 snackDispatcher.showOrUpdateSnack(
